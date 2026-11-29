@@ -7,7 +7,12 @@ Open https://coolcode.ca/borderpulse/
 <!-- coolcode:guide -->
 Compare every currently reported Canada-bound crossing nationally, save favourites on this browser, and distinguish current reports, the 2019 Q4 hourly sample and newer monthly service-standard percentages. No delay means up to five minutes; missing and conflicting observations are excluded from wait statistics.
 If a crossing is absent from the current CBSA feed, its historical records remain available and its current report is explicitly unavailable.
+The office directory adds separately dated CBSA traveller, NEXUS, commercial and other service hours. It includes inland offices and airports as well as crossings. Confirm current schedules and holiday exceptions with CBSA.
 <!-- /coolcode:guide -->
+
+## Refresh the office directory
+
+Run `python3 scripts/refresh_offices.py` to download the CBSA office directory. Review the updated `data/offices.json`, run the normal checks and publish `main`. This is a separate manual snapshot from the 30-minute wait-time collector. Individual office pages show the retrieval date and link to the current CBSA record.
 
 ## Sources and interpretation
 

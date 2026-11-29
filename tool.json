@@ -15,6 +15,10 @@
   "source": "https://github.com/jsdyer/borderpulse",
   "hosting": "project",
   "access": "browser",
+  "result_directory": {
+    "path": "offices/",
+    "title": "Canadian border office hours and services"
+  },
   "data_info": {
     "mode": "snapshot",
     "detail": "Current national CBSA Canada-bound reports, with retained four-crossing BC hourly and monthly history.",
