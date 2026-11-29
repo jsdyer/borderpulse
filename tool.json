@@ -1,7 +1,7 @@
 {
   "id": "borderpulse",
   "title": "Border Pulse",
-  "description": "Canada-bound waits, kept in context. Compare reported crossing conditions, older hourly patterns and monthly service-standard results.",
+  "description": "Compare Canada-bound border wait reports and look up CBSA office hours and services.",
   "category": "places",
   "tags": [
     "border",
@@ -21,7 +21,7 @@
   },
   "data_info": {
     "mode": "snapshot",
-    "detail": "Current national CBSA Canada-bound reports, with retained four-crossing BC hourly and monthly history.",
-    "cadence": "Every 30 minutes"
+    "detail": "Current CBSA Canada-bound reports and retained four-crossing BC history, plus a separately dated national directory of office hours and services.",
+    "cadence": "Border waits every 30 minutes; CBSA office directory refreshed manually"
   }
 }
