@@ -9,6 +9,7 @@ import shutil
 import tempfile
 from urllib.parse import urlsplit
 from offices_pages import build_offices
+from day_pages import publish_days
 
 ROOT = Path(__file__).resolve().parents[1]
 SLUG = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
@@ -105,6 +106,7 @@ def build(root=ROOT):
         from build_data import assemble
         assemble(root, stage)
         build_offices(root, stage)
+        publish_days(stage)
         version_assets(stage)
         if output.exists():
             shutil.rmtree(output)

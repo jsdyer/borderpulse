@@ -1,7 +1,7 @@
 {
   "id": "borderpulse",
   "title": "Border Pulse",
-  "description": "Compare Canada-bound border wait reports and look up CBSA office hours and services.",
+  "description": "Check Canada-bound border waits, compare two days at one crossing and find CBSA office hours.",
   "category": "places",
   "tags": [
     "border",
@@ -21,7 +21,24 @@
   },
   "data_info": {
     "mode": "snapshot",
-    "detail": "Current CBSA Canada-bound reports and retained four-crossing BC history, plus a separately dated national directory of office hours and services.",
-    "cadence": "Border waits every 30 minutes; CBSA office directory refreshed manually"
+    "detail": "CBSA reports supply local wait estimates. Saved observations cover reporting crossings, with an older hourly sample for four BC crossings. Office hours have a separate retrieval date.",
+    "cadence": "Border waits every 30 minutes; CBSA office directory refreshed manually",
+    "probes": [
+      {
+        "url": "https://coolcode.ca/borderpulse/data/current.json",
+        "path": [
+          "checked_at"
+        ],
+        "label": "Sources checked",
+        "precision": "minute",
+        "count_at": {
+          "path": [
+            "records"
+          ],
+          "unit": "crossings",
+          "measure": "length"
+        }
+      }
+    ]
   }
 }

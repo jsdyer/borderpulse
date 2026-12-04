@@ -11,7 +11,7 @@ export default {
     "The current feed is checked every 30 minutes. Unchanged report timestamps are not counted as new observations. Each crossing’s source timestamp and supplied timezone offset remain visible; retrieval time is not report time."
   ],
   "id": "borderpulse",
-  "explorer-title": "Follow the record.",
+  "explorer-title": "Detailed records",
   "cadence": "Every 30 minutes automated collection. Source dates and capture dates are shown separately.",
   "facets": [
     {"key":"province","label":"Province"},

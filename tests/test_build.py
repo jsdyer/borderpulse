@@ -50,6 +50,22 @@ class BuildTests(unittest.TestCase):
                 self.assertEqual(f'https://coolcode.ca/report/?tool={slug}' in page, enabled)
                 self.assertNotIn("{{", page)
 
+    def test_day_reports_are_canonical_and_use_retained_data(self):
+        build(self.root)
+        site=self.root / "dist"
+        sitemap=(site/"sitemap.xml").read_text()
+        home=(site/"index.html").read_text()
+        for slug in ["peace-arch-2026-11-26","rainbow-bridge-2026-11-28"]:
+            url="https://coolcode.ca/borderpulse/days/"+slug+"/"
+            self.assertIn(url,sitemap)
+            html=(site/"days"/slug/"index.html").read_text()
+            self.assertIn('rel="canonical" href="'+url+'"',html)
+            self.assertIn('property="og:url" content="'+url+'"',html)
+            self.assertIn('data-groups=',html)
+            self.assertIn('observations.json',html)
+        self.assertIn('80 min',home)
+        self.assertIn('40 min',home)
+
     def test_url_matches_tool_id(self):
         self.edit(url="/different/")
         with self.assertRaises(ValueError): metadata(self.root)

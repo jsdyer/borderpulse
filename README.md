@@ -1,14 +1,22 @@
 # Border Pulse
 
-Canada-bound waits, kept in context. Compare reported crossing conditions, older hourly patterns and monthly service-standard results.
+Check Canada-bound border waits, compare two days at one crossing and find CBSA office hours.
 
 Open https://coolcode.ca/borderpulse/
 
 <!-- coolcode:guide -->
-Compare every currently reported Canada-bound crossing nationally, save favourites on this browser, and distinguish current reports, the 2019 Q4 hourly sample and newer monthly service-standard percentages. No delay means up to five minutes; missing and conflicting observations are excluded from wait statistics.
-If a crossing is absent from the current CBSA feed, its historical records remain available and its current report is explicitly unavailable.
-The office directory adds separately dated CBSA traveller, NEXUS, commercial and other service hours. It includes inland offices and airports as well as crossings. Confirm current schedules and holiday exceptions with CBSA.
+Choose a crossing for its latest Canada-bound wait. Pick a local report date, then a second day to compare median and highest reported traveller waits. Open either day for individual times. At Peace Arch on November 26 and 27, 2026, both medians were five minutes, but the highest reports were 80 and 40 minutes. No delay means zero to five minutes.
 <!-- /coolcode:guide -->
+
+## Which date should I use?
+
+- **Latest report** shows the crossing’s CBSA time and the separate time Border Pulse checked the national feed. The source may be older than the check. Refresh the page for the latest saved feed.
+- **Report date at the crossing** uses the local calendar date supplied by CBSA. The menu only includes dates with saved observations. Each distinct report time counts once. Gaps and partial days matter. The same crossing can have days from different collections, including the separate October–December 2019 sample for four BC crossings.
+- **Compare with** adds another local day at the same crossing. The median is the middle reported wait, averaging the middle two for even samples. We compute the median and maximum separately on the lower and upper bounds. Missing, conflicting and closed reports stay visible but are excluded from these calculations. A maximum describes the saved reports only. The charts share a 24-hour clock and minutes scale. Dots show numeric reports, amber strokes span 0–5 minutes, and crosses mark unusable reports. Blank stretches have no saved observations. Select a mark or choose a time below the chart for its value.
+- **Compare all crossings and saved reports** opens the national list. Its UTC capture selector changes that list and the detailed records below it. It leaves the first crossing lookup on the latest available collection.
+- **Detailed records** retain the CSV export, individual source records, 2019 charts and separately labelled monthly service-standard percentages. The office directory remains separately dated. Check the official schedule and holiday exceptions before travelling.
+
+Try [Peace Arch on November 26 and 27](https://coolcode.ca/borderpulse/days/peace-arch-2026-11-26/) or [Rainbow Bridge on November 28 and 29](https://coolcode.ca/borderpulse/days/rainbow-bridge-2026-11-28/). The build derives each example from retained observations, adds the report to the sitemap and links it to the interactive comparison. To add one, append a crossing ID and two local dates to `EXAMPLES` in `scripts/day_pages.py`. Run the normal build and tests below. The comparison link contains the public crossing ID and selected dates. Opening a link sends these selections to the web host. Search terms and favourites stay local.
 
 ## Refresh the office directory
 
