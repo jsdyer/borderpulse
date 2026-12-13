@@ -1,12 +1,32 @@
 # Border Pulse
 
-Check Canada-bound border waits, compare two days at one crossing and find CBSA office hours.
+Check Canada-bound waits, compare local hours and seasons, and explore monthly traffic into Canada and the U.S.
 
 Open https://coolcode.ca/borderpulse/
 
 <!-- coolcode:guide -->
-Choose a crossing for its latest Canada-bound wait. Pick a local report date, then a second day to compare median and highest reported traveller waits. Open either day for individual times. At Peace Arch on November 26 and 27, 2026, both medians were five minutes, but the highest reports were 80 and 40 minutes. No delay means zero to five minutes.
+Use Wait reports to compare two dates or find CBSA office hours. Under Waits by hour, select Blue Water Bridge and compare summer and winter weekends at 14:00. Traffic by direction shows how monthly patterns differ. Choose each port separately because reporting areas and traveller definitions vary.
 <!-- /coolcode:guide -->
+
+## Historical questions
+
+- [Did summer weekends bring longer waits at Blue Water Bridge?](https://coolcode.ca/borderpulse/?view=hours&place=blue-water-bridge&hour=14) At 14:00 local time, the 90th percentile was 30 minutes in summer and 0–5 minutes in winter across 2015–2019. Both groups had 122 usable reports at that hour. Select a different hour, weekday, crossing or season, or compare a specific month across years.
+- [Which month was busiest for Douglas Passenger and Blaine in 2024?](https://coolcode.ca/borderpulse/?view=traffic&ca=8135&us=3004&year=2024&month=8) Douglas Passenger recorded 425,955 Canada-bound land travellers in July and 425,636 in August. At Blaine, August was the peak month for U.S.-bound personal vehicle passengers. Port boundaries and measures differ. Use this comparison for seasonal timing. The figures cannot measure net movement.
+- [How has August truck traffic into Pembina changed?](https://coolcode.ca/borderpulse/?view=traffic&direction=us&us=3401&measure=Trucks&year=2023&month=8) Select another month to redraw the series. For a Canada-bound land point, open the daily calendar. CSV exports contain both selected series and their units.
+
+## History sources and coverage
+
+The historical tabs read fixed files independently of the 30-minute collector. The [source manifest](web/patterns/sources.json) lists URLs and SHA-256 digests for the extracts compiled December 13, 2026. Contains information licensed under the [Open Government Licence – Canada](https://open.canada.ca/en/open-government-licence-canada). The U.S. source is designated public domain.
+
+- [CBSA historical land waits](https://open.canada.ca/data/en/dataset/000fe5aa-1d77-42d1-bfe7-458c51dacfef) supply 20 quarterly files for 26 crossings and 1,094,655 observed local crossing-hours from 2015–2019. For each local date and hour, keep the final observation, preferring standard time during the repeated hour. Exact duplicate stamps count once. If readings conflict at that stamp, exclude the affected lane use. Each JSON file contains a traveller array and a commercial array in hourly order from January 1, 2015. A null marks no row. Values −1 through −5 mean no delay (0–5 minutes), closed, missed, inapplicable and conflicting respectively. Nonnegative numbers are minutes. Calculate median and nearest-rank 90th percentile on both bounds independently. Reports over 15 minutes use the same denominator of usable hours. Weekdays include holidays. No interpolation or adjustment for missing hours occurs.
+- [CBSA traveller volumes by port](https://open.canada.ca/data/en/dataset/1b1c2b92-b388-47d9-87d4-01aee8d3c3e4) supply 376,732 daily land records across 210 codes for January 2018 through October 2025. Masked days (−1) and missing days (null) prevent a complete monthly total. Commercial and traveller reporting desks remain separate.
+- [U.S. BTS Border Crossing Entry Data](https://data.bts.gov/d/keg4-3bc2) count inbound movements from Canada. The selected 1996–September 2026 window contains 210,736 source rows at 90 ports. Coverage varies by measure. Blank values remain missing. Annual percentages require a complete year with a positive total. No agency data is extrapolated. Trips are repeatable and do not count unique travellers.
+
+Selections are stored in the browser address for sharing. Opening a link sends public identifiers to the site. The browser fetches only the chosen historical files from CoolCode.
+
+## Expand or customize
+
+Run `python3 scripts/patterns.py "$(mktemp -d)"` to rebuild the checked-in historical files from public downloads without credentials. Reuse the directory to reproduce the same source versions. No dependencies beyond Python’s standard library are needed. The 30-minute collector never downloads these large files. Dates in `scripts/patterns.py` define the reviewed historical editions. When extending a period, verify the release structure and coverage, rebuild in a clean download directory, check changed digests and update the year options, methods, README, tests and tool metadata. Port lists derive from the files. The default shortcuts in `web/patterns.mjs` accept any published crossing, date group or port. Run the checks below and publish the generated files with the code on main.
 
 ## Which date should I use?
 
@@ -24,9 +44,9 @@ Run `python3 scripts/refresh_offices.py` to download the CBSA office directory. 
 
 ## Sources and interpretation
 
-All CBSA measurements here describe traffic entering Canada. Peace Arch is called Douglas in the feed; Sumas is Abbotsford-Huntingdon. U.S.-bound conditions are not mixed into these figures.
+All CBSA wait measurements describe traffic entering Canada. Peace Arch is called Douglas in the feed; Sumas is Abbotsford-Huntingdon. U.S.-bound conditions are not mixed into these figures.
 
-The archived timestamped sample covers October–December 2019. It can describe that historical period, not predict today’s quietest hour. The newer April 2019–October 2025 file contains monthly service-standard percentages, not minute waits.
+The original daily lookup sample covers October–December 2019. It can describe that historical period, not predict today’s quietest hour. The newer April 2019–October 2025 file contains monthly service-standard percentages, not minute waits.
 
 The official dictionary defines No delay as five minutes or less. Its interval is preserved as 0–5 minutes; medians and 90th percentiles have lower/upper bounds. Closed, missing and conflicting duplicate reports are excluded rather than treated as zero.
 

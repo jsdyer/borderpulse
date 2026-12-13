@@ -1,14 +1,20 @@
 {
   "id": "borderpulse",
   "title": "Border Pulse",
-  "description": "Check Canada-bound border waits, compare two days at one crossing and find CBSA office hours.",
+  "description": "Check Canada-bound waits, compare local hours and seasons, and explore monthly traffic into Canada and the U.S.",
   "category": "places",
   "tags": [
     "border",
     "travel",
     "Canada",
     "wait times",
-    "history"
+    "history",
+    "Canada Border Services Agency",
+    "border crossings",
+    "US ports",
+    "hourly waits",
+    "traveller volumes",
+    "seasonality"
   ],
   "icon": "history",
   "url": "/borderpulse/",
@@ -21,8 +27,8 @@
   },
   "data_info": {
     "mode": "snapshot",
-    "detail": "CBSA reports supply local wait estimates. Saved observations cover reporting crossings, with an older hourly sample for four BC crossings. Office hours have a separate retrieval date.",
-    "cadence": "Border waits every 30 minutes; CBSA office directory refreshed manually",
+    "detail": "CBSA publishes Canada-bound waits and land traveller counts. Historical comparisons use Canadian waits from 2015–2019, Canadian entries from 2018–2025 and U.S. BTS inbound counts from 1996–2026.",
+    "cadence": "Border waits every 30 minutes. Historical pattern files use fixed editions. CBSA office directory refreshed manually.",
     "probes": [
       {
         "url": "https://coolcode.ca/borderpulse/data/current.json",

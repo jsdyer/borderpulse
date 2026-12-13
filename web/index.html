@@ -1,8 +1,66 @@
-<!doctype html><html lang="en-CA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="{{DESCRIPTION}}"><title>Canada-bound border waits by crossing and date · CoolCode</title><link rel="stylesheet" href="./style.css"><link rel="alternate" type="application/rss+xml" href="./feed.xml" title="Snapshot diary"><script type="module" src="./app.mjs"></script>{{VISIT_COUNTER}}<link rel="canonical" href="https://coolcode.ca/borderpulse/">
+<!doctype html><html lang="en-CA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="{{DESCRIPTION}}"><title>Canada–U.S. border wait times and crossing patterns · CoolCode</title><link rel="stylesheet" href="./style.css"><link rel="alternate" type="application/rss+xml" href="./feed.xml" title="Snapshot diary"><script type="module" src="./app.mjs"></script><link rel="stylesheet" href="./patterns.css"><script type="module" src="./patterns.mjs"></script>{{VISIT_COUNTER}}<link rel="canonical" href="https://coolcode.ca/borderpulse/">
 </head>
 <body data-tool-id="{{TOOL_ID}}"><a class="skip" href="#quick">Skip to wait reports</a><header><a class="brand" href="https://coolcode.ca/">CoolCode<span>.ca</span></a><nav><a href="./offices/">Office hours</a><a href="#method">Sources &amp; method</a><a href="{{SOURCE_URL}}">Source code</a></nav></header>
 <main><section class="hero"><p class="eyebrow">ENTERING CANADA</p><h1>{{TITLE}}</h1>
 <p class="intro">Choose a crossing for its latest reported wait. Pick a past date to see how the wait changed during that day.</p><a class="jump" href="#national">Compare all crossings ↓</a></section>
+<nav class="bp-tabs" aria-label="Border views">
+<a href="./" id="current-tab" aria-current="page">Wait reports</a>
+<a href="?view=hours" id="hours-tab">Waits by hour</a>
+<a href="?view=traffic" id="traffic-tab">Traffic by direction</a>
+</nav>
+<div id="patterns" hidden>
+<section class="bp-controls">
+<h2 id="bp-question">Explore border patterns</h2>
+<div id="bp-shortcuts"></div>
+<div id="bp-hours" hidden>
+<div class="pickers">
+<label>Crossing into Canada<select id="bp-place"></select></label>
+<label>Lane use<select id="bp-kind"><option value="0">Travellers</option><option value="1">Commercial traffic</option></select></label>
+<label>Measure<select id="bp-stat"></select></label>
+</div>
+<div class="bp-period"><strong>Compare</strong><label>Year<select id="bp-ay"></select></label><label>Season or month<select id="bp-am"></select></label><label>Days<select id="bp-aw"></select></label></div>
+<div class="bp-period bp-b"><strong>With</strong><label>Year<select id="bp-by"></select></label><label>Season or month<select id="bp-bm"></select></label><label>Days<select id="bp-bw"></select></label></div>
+</div>
+<div id="bp-traffic" hidden>
+<div class="pickers">
+<label>Direction<select id="bp-direction"><option value="both">Both directions</option><option value="ca">Entering Canada</option><option value="us">Entering the U.S.</option></select></label>
+<label>Calendar year<select id="bp-year"></select></label>
+<label>Display<select id="bp-scale"><option value="counts">Monthly counts</option><option value="share">Share of annual total (%)</option></select></label>
+</div>
+<div class="bp-pair">
+<label id="bp-ca-field">Entering Canada · land travellers<select id="bp-ca"></select></label>
+<label id="bp-us-field" class="bp-b">Entering the United States<select id="bp-us"></select></label>
+<label id="bp-measure-field">U.S. measure<select id="bp-measure"></select></label>
+</div>
+<p class="help" id="bp-caveat"></p>
+</div>
+</section>
+<p id="bp-status" role="status">Opening the historical files…</p>
+<section id="bp-results" hidden>
+<div class="bp-heading"><h2 id="bp-title"></h2><div><a id="bp-link">Link to this view</a> · <a id="bp-csv" download="border-patterns.csv">CSV</a></div></div>
+<div id="bp-summary"></div>
+<p id="bp-notation"></p>
+<div id="bp-plot" role="group" aria-labelledby="bp-title"></div>
+<p class="help" id="bp-guide"></p>
+<div id="bp-readout" aria-live="polite"></div>
+<div id="bp-yearly"></div>
+</section>
+<section id="bp-method">
+<h2>How to read these comparisons</h2>
+<div id="bp-wait-source" hidden>
+<p>Each hour uses the last saved Canada Border Services Agency report in that local clock hour on each selected date. This keeps a busy reporting hour from counting more than once. Where clocks repeat, the standard-time hour takes precedence. Closed, missing, unavailable and conflicting entries do not count towards a wait. These past patterns cannot predict your wait today.</p>
+<p>“No delay” means 0–5 minutes. We calculate the lower and upper results separately. The median splits the reports in half. The 90th percentile is the first value at or above 90% of the sorted reports. The percentage over 15 minutes counts only values strictly above 15. Winter groups January, February and December in each selected calendar year.</p>
+<p><a href="https://open.canada.ca/data/en/dataset/000fe5aa-1d77-42d1-bfe7-458c51dacfef">CBSA historical land wait times</a> · English quarterly reports for 2015–2019. The newer monthly service-standard file measures a different outcome.</p>
+</div>
+<div id="bp-volume-source" hidden>
+<p><a href="https://open.canada.ca/data/en/dataset/1b1c2b92-b388-47d9-87d4-01aee8d3c3e4">CBSA traveller volumes</a> cover daily land entries into Canada from January 2018 through October 2025. We keep each port code separate, including traffic and commercial entries. A monthly total requires every day to have a reported value. Asterisks and absent days leave a gap.</p>
+<p><a href="https://data.bts.gov/d/keg4-3bc2">U.S. Bureau of Transportation Statistics border crossing data</a> cover monthly entries into the United States from Canada from January 1996 through September 2026. Different ports can report different measures and time spans. Each port may cover several crossings. A reported zero remains zero. Missing months remain blank. Annual shares require 12 complete months and a positive annual total.</p>
+<p>These are recorded passages. The same person can cross repeatedly. Each direction has different reporting areas and traveller definitions. Compare seasonal timing only. Subtracting these series would misstate the balance of travel.</p>
+</div>
+<p>Contains information licensed under the <a href="https://open.canada.ca/en/open-government-licence-canada">Open Government Licence – Canada</a>. Historical extracts prepared December 13, 2026. <a href="./patterns/sources.json">Source files and checksums</a>. Selections go into your page link. The browser loads the selected records from CoolCode. No query goes to either border agency.</p>
+</section>
+</div>
+<div id="wait-view">
 <section id="quick" aria-label="Look up a border wait">
 <div class="pickers">
 <label>Crossing<select id="crossing" disabled><option>Loading crossings…</option></select></label>
@@ -29,5 +87,5 @@
 </details><details class="fold" id="diary"><summary>Collection history and downloads</summary>
 <p><strong id="archive-count"></strong> · <span id="archive-date"></span> · <a href="./data/history.json">Download archive index</a></p>
 <section class="history"><p class="eyebrow">THE RECORD OVER TIME</p><h2>Snapshot diary</h2><p>These dates show when we saved changes to the feed. For local wait times, use the crossing and date selectors above.</p><ol id="history"></ol><a href="./feed.xml">Subscribe to the change feed</a><div id="changes"></div></section>
-</details><section id="method" class="method"><div><p class="eyebrow">READ THE METHOD</p><h2 id="method-title">What the evidence can tell you.</h2><div id="explanation"></div></div><aside><h3>Sources &amp; collection</h3><ul id="sources"></ul><p id="cadence"></p><p>Filters and exports run in your browser. No search terms are sent to the source websites. CoolCode records aggregate page opens without filter values.</p><a href="./data/current.json">Download current dataset</a></aside></section><section class="related"><h2>Keep investigating</h2><div id="related"></div></section></main>
+</details><section id="method" class="method"><div><p class="eyebrow">READ THE METHOD</p><h2 id="method-title">What the evidence can tell you.</h2><div id="explanation"></div></div><aside><h3>Sources &amp; collection</h3><ul id="sources"></ul><p id="cadence"></p><p>Filters and exports run in your browser. No search terms are sent to the source websites. CoolCode records aggregate page opens without filter values.</p><a href="./data/current.json">Download current dataset</a></aside></section><section class="related"><h2>Keep investigating</h2><div id="related"></div></section></div></main>
 <footer><span>An independent CoolCode project.</span>{{ISSUE_LINK}}<a href="{{SOURCE_URL}}">Repository &amp; setup</a></footer></body></html>
