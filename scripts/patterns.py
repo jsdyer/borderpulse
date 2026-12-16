@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / 'web' / 'patterns'
 VOLUME = ('https://open.canada.ca/data/dataset/1b1c2b92-b388-47d9-87d4-01aee8d3c3e4/'
           'resource/22653cdd-d1e2-4c04-9d11-61b5cdd79b4e/download/open-government-traveller-report-daily-en.csv')
-BTS = 'https://data.bts.gov/api/views/keg4-3bc2/rows.csv?accessType=DOWNLOAD'
+BTS = 'https://data.bts.gov/api/v3/views/keg4-3bc2/export.csv'
 WAITS = 'https://www.cbsa-asfc.gc.ca/data/bwt-taf-{}--{}-en.csv'
 START = date(2015, 1, 1)
 END = date(2019, 12, 31)
@@ -30,7 +30,10 @@ def fetch(cache, sources, name, url):
     path = cache / name
     if not path.exists():
         with urllib.request.urlopen(url, timeout=180) as response:
-            path.write_bytes(response.read())
+            data = response.read()
+            if response.status != 200 or not data or len(data) != int(response.headers.get('Content-Length', len(data))):
+                raise ValueError(f'Incomplete download of {name}')
+            path.write_bytes(data)
     sources[name] = dict(url=url, sha256=hashlib.sha256(path.read_bytes()).hexdigest())
     return path
 
@@ -73,26 +76,57 @@ def ca(cache, out, sources):
     return ports
 
 
+def bts_value(value):
+    if value == '':
+        return None
+    if not re.fullmatch(r'[0-9]+|[0-9]{1,3}(?:,[0-9]{3})+', value):
+        raise ValueError(f'Unexpected BTS crossing count {value!r}')
+    return int(value.replace(',', ''))
+
+
+def read_bts(path):
+    groups, ports, seen = {}, {}, set()
+    fields = {'Port Name', 'State', 'Port Code', 'Border', 'Date', 'Measure', 'Value'}
+    with path.open(encoding='utf-8-sig', newline='') as f:
+        reader = csv.DictReader(f, strict=True)
+        header = reader.fieldnames or []
+        if not fields.issubset(header) or len(header) != len(set(header)):
+            raise ValueError('Unexpected BTS CSV header')
+        for row in reader:
+            if None in row or None in row.values():
+                raise ValueError('Malformed BTS record')
+            if row['Border'] != 'US-Canada Border':
+                continue
+            stamp = row['Date']
+            if not re.fullmatch(r'[A-Z][a-z]{2} [0-9]{4}', stamp) or stamp[:3] not in MONTH:
+                raise ValueError('Unexpected BTS month')
+            month = stamp[-4:]+'-'+MONTH[stamp[:3]]
+            if month > US_LAST:
+                continue
+            code, measure = row['Port Code'], row['Measure']
+            label = [row['Port Name'], row['State']]
+            if not re.fullmatch(r'[0-9]{4}', code) or not measure or not label[0] or month < '1996-01':
+                raise ValueError('Invalid U.S. port or month')
+            if ports.setdefault(code, label) != label:
+                raise ValueError('Conflicting U.S. port labels for ' + code)
+            key = (code, measure, month)
+            if key in seen:
+                raise ValueError('Duplicate port, measure and month')
+            seen.add(key)
+            years = groups.setdefault(code, {}).setdefault(measure, {})
+            months = years.setdefault(month[:4], [None]*12)
+            months[int(month[5:])-1] = bts_value(row['Value'])
+    return groups, ports, len(seen)
+
+
 def us(cache, out, sources):
-    groups, ports, used = {}, {}, 0
-    path = fetch(cache, sources, 'bts.csv', BTS)
-    for name, state, code, border, stamp, measure, value, *_ in rows(path):
-        if border != 'US-Canada Border':
-            continue
-        month = stamp[-4:]+'-'+MONTH[stamp[:3]]
-        if month > US_LAST:
-            continue
-        if not code.isdigit() or month < '1996-01':
-            raise ValueError(code)
-        ports[code] = [name, state]
-        years = groups.setdefault(code, {}).setdefault(measure, {})
-        months = years.setdefault(month[:4],[None]*12)
-        i = int(month[5:])-1
-        if months[i] is not None:
-            raise ValueError('Duplicate port and month')
-        months[i] = int(value) if value else None
-        used += 1
-    if len(groups) < 85 or used < 200000:
+    # Keep the old raw export separate so it cannot receive the v3 provenance.
+    path = fetch(cache, sources, 'bts-v3.csv', BTS)
+    groups, ports, used = read_bts(path)
+    # The reviewed window has 210,736 distinct records, including four blanks.
+    reported = sum(v is not None for measures in groups.values() for years in measures.values()
+                   for values in years.values() for v in values)
+    if len(groups) < 90 or used < 210736 or reported < 210732:
         raise ValueError('Incomplete U.S. inbound reports')
     for code, measures in groups.items():
         dump(out / ('us-'+code+'.json'), measures)
