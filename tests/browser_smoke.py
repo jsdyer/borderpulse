@@ -45,6 +45,10 @@ with socketserver.TCPServer(('127.0.0.1',0),Handler) as server:
   assert download.value.suggested_filename.endswith('.csv')
   page.locator('#national > summary').click()
   page.locator('#snapshot').select_option(index=1);page.locator('#rows tr').first.wait_for(state='attached',timeout=60000);page.locator('#national-current h2').filter(has_text='Reports in selected capture').wait_for()
+  page.locator('#snapshot').select_option(value='archive/2026-11/20261125T080000Z-b99f1cec426d.json.gz')
+  page.locator('#changes h3',has_text='25 added · 4 changed · 0 absent').wait_for(state='attached')
+  assert page.locator('#changes li').count()==29
+  assert 'removed:' not in page.locator('#changes').text_content()
   page.locator('#detail').evaluate('(el)=>el.hidden=true')
   page.locator('body').press('Control+Home');(ROOT/'browser-checks').mkdir(exist_ok=True);page.screenshot(path=str(ROOT/'browser-checks/desktop.png'),full_page=True)
   page.set_viewport_size({'width':390,'height':844});page.screenshot(path=str(ROOT/'browser-checks/mobile.png'),full_page=True)

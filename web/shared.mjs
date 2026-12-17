@@ -7,3 +7,15 @@ export function quantile(values,p){const a=values.filter(Number.isFinite).sort((
 export function csv(rows,columns){const safe=v=>{let s=textValue(v);if(typeof v==='string'&&/^[=+@\-\t\r]/.test(s))s="'"+s;return '"'+s.replaceAll('"','""')+'"';};return [columns.map(c=>safe(c.label)).join(','),...rows.map(r=>columns.map(c=>r[c.key]==null?'':safe(r[c.key])).join(','))].join('\r\n');}
 export function comparison(before,after){const a=new Map(before.map(r=>[r.id,r])),b=new Map(after.map(r=>[r.id,r]));return{added:[...b.keys()].filter(k=>!a.has(k)),removed:[...a.keys()].filter(k=>!b.has(k)),changed:[...b.keys()].filter(k=>a.has(k)&&JSON.stringify(a.get(k))!==JSON.stringify(b.get(k)))};}
 export const format=(v,digits=1)=>v===null||v===undefined?'—':typeof v==='number'?new Intl.NumberFormat('en-CA',{maximumFractionDigits:digits}).format(v):textValue(v);
+
+// Show only what was known at the selected capture, including later corrections.
+export function asOf(observations, stamp) {
+  const visible = [];
+  for (const row of observations) {
+    if (row.first_seen > stamp) continue;
+    const {earlier_versions, ...latest} = row;
+    const report = earlier_versions?.find(v => stamp < v.until)?.report ?? latest;
+    visible.push({...report, first_seen:row.first_seen, series:'Collected reports'});
+  }
+  return visible;
+}

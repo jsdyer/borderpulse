@@ -54,6 +54,14 @@ Numeric waits can be supplied in minutes or as hours and minutes: `1 hour, 5 min
 
 The current feed is checked every 30 minutes. Unchanged report timestamps are not counted as new observations. Each crossing’s source timestamp and supplied timezone offset remain visible; retrieval time is not report time.
 
+## Rechecking saved reports
+
+Each offline build reads every dated capture and verifies its SHA-256, record count, order in time and crossing/report keys. Every collected report must appear in a capture and its latest fields must agree. Missing files, duplicate keys or changed reported values stop publication. Changing row order alone adds or removes no reports. This check cannot detect a crossing CBSA never included.
+
+The [audit totals](https://coolcode.ca/borderpulse/data/reconciliation.json) count all input rows, repeated reports and distinct report IDs. An ID pairs a crossing and the time CBSA reported. A newer report replaces an earlier one in the feed while both stay in the archive. The site uses the first capture time for visibility and shows corrections only from the capture that first contained them.
+
+On 25 November 2026 at 08:00 UTC the feed expanded from four crossings to 29. The four existing reports gained fields, including commercial waits. The [published index](https://coolcode.ca/borderpulse/data/history.json) and the site show 25 additions, four changes and zero removals. The original compressed download still contains the mistaken comparison. The build reconstructs affected totals and examples from the records in both captures, leaving original downloads and checksums intact.
+
 ## Collection and archive
 
 Schedule: **Every 30 minutes** (`7,37 * * * *`, UTC). GitHub schedules are best effort. Scheduled and manual runs collect, validate, commit dated snapshots and deploy. A first code push also collects if no saved dataset exists. Other code pushes rebuild the saved dataset offline.

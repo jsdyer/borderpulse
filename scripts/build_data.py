@@ -1,13 +1,18 @@
 import json,shutil
 from common import validate
+from reconcile import replay
 from xml.sax.saxutils import escape
 
 def assemble(root,stage):
     current=validate(json.loads((root/'data/current.json').read_text()))
     history=json.loads((root/'data/history.json').read_text())
-    if not history:raise ValueError('Missing archive provenance')
+    observations=json.loads((root/'data/observations.json').read_text())
+    check=replay(root,current,history,observations)
     shutil.copytree(root/'data',stage/'data')
     shutil.copytree(root/'archive',stage/'archive')
+    for name, data in [('observations',observations),('history',history),('reconciliation',check)]:
+        (stage/'data'/(name+'.json')).write_text(json.dumps(data, separators=(',',':'))+'\n')
+    print('Checked', check['captures'], 'captures and', check['unique_reports'], 'distinct reports')
     tool=json.loads((root/'tool.json').read_text());url='https://coolcode.ca/'+tool['id']+'/'
     items=[]
     for entry in reversed(history[-52:]):
