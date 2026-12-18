@@ -73,7 +73,7 @@ with socketserver.TCPServer(('127.0.0.1',0),Handler) as server:
   page.locator('#hours-tab').click()
   page.locator('#bp-plot button').first.wait_for(timeout=60000)
   assert not page.locator('#quick').is_visible()
-  assert page.locator('#bp-place option').count()==26
+  assert page.locator('#bp-place option').count()==29
   assert page.locator('#bp-plot button').count()==24
   assert '30 min' in page.locator('#bp-readout').inner_text()
   assert '0–5 min' in page.locator('#bp-readout').inner_text()
@@ -125,6 +125,46 @@ with socketserver.TCPServer(('127.0.0.1',0),Handler) as server:
   page.locator('#hours-tab').click()
   page.locator('#bp-readout b').first.wait_for()
   assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+1')
+  page.locator('#bp-place').select_option('clair')
+  page.locator('#bp-title').filter(has_text='Clair').wait_for()
+  assert page.locator('#bp-ay').input_value()=='2014'
+  assert '2014-07-28' in page.inner_text('#bp-coverage')
+  assert page.locator('#bp-files a').count()==1
+  page.locator('#bp-shortcuts a',has_text='Peace Arch').click()
+  page.locator('#bp-readout b').first.wait_for()
+  assert '117 usable' in page.inner_text('#bp-readout') and '45 min' in page.inner_text('#bp-readout')
+  assert page.locator('#bp-files a').count()==24
+  page.locator('#standards-tab').click()
+  page.locator('#std-grid button').first.wait_for()
+  assert not page.locator('#quick').is_visible() and not page.locator('#bp-results').is_visible()
+  assert page.locator('#std-grid button').count()==79
+  assert page.locator('#std-list button').count()==26
+  assert '86.83%' in page.inner_text('#std-answer') and '+1.08' in page.inner_text('#std-answer')
+  assert '2025-26' in page.inner_text('#std-evidence')
+  page.locator('#std-grid button').nth(5).click()
+  assert '59.03%' in page.inner_text('#std-answer') and 'No prior-year' in page.inner_text('#std-answer')
+  page.locator('#std-month').select_option('2025-10')
+  page.locator('#std-list button',has_text='Pacific Highway').click()
+  assert '97.04%' in page.inner_text('#std-answer') and 'port=pacific-highway' in page.url
+  page.reload()
+  page.locator('#std-grid button').first.wait_for()
+  assert '97.04%' in page.inner_text('#std-answer') and page.locator('#std-month').input_value()=='2025-10'
+  import csv
+  for selector,count in [('#std-csv',79),('#std-all',26)]:
+   with page.expect_download() as dl:page.locator(selector).click()
+   with dl.value.path().open(encoding='utf-8',newline='') as f:
+    records=list(csv.DictReader(f))
+   assert len(records)==count
+   assert any(x['Port of Entry']=='Pacific Highway' and x['Percentage Met Service Standard']=='97.04%' for x in records)
+  for w in (320,375,780,1060,1280):
+   page.set_viewport_size({'width':w,'height':910})
+   assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+1')
+  page.screenshot(path=str(ROOT/'browser-checks/standards.png'))
+  page.locator('header a[href="./offices/"]').click()
+  page.locator('#office-query').fill('1003')
+  page.locator('#office-results a',has_text='Fort Erie (Peace Bridge)').click()
+  assert 'CBSA office 1003' in page.inner_text('main') and 'NEXUS' in page.inner_text('main')
+  assert page.locator('a[href$=".xlsx"]').count()==1
   assert not errors,errors
   browser.close()
  server.shutdown()

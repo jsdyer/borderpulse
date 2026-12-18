@@ -6,7 +6,7 @@ export default {
   "tint": "#e2efe7",
   "method": [
     "All CBSA measurements here describe traffic entering Canada. Peace Arch is called Douglas in the feed; Sumas is Abbotsford-Huntingdon. U.S.-bound conditions are not mixed into these figures.",
-    "The archived timestamped sample covers October–December 2019. It can describe that historical period, not predict today’s quietest hour. The newer April 2019–October 2025 file contains monthly service-standard percentages, not minute waits.",
+    "The detailed BC sample covers October–December 2019. Waits by hour covers 2010–2019. Service standards shows monthly percentages for 26 ports from April 2019 to October 2025. Historical patterns cannot predict today’s quietest hour.",
     "The official dictionary defines No delay as five minutes or less. Its interval is preserved as 0–5 minutes; medians and 90th percentiles have lower/upper bounds. Closed, missing and conflicting duplicate reports are excluded rather than treated as zero.",
     "The current feed is checked every 30 minutes. Unchanged report timestamps are not counted as new observations. Each crossing’s source timestamp and supplied timezone offset remain visible; retrieval time is not report time."
   ],

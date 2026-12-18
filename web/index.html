@@ -1,4 +1,4 @@
-<!doctype html><html lang="en-CA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="{{DESCRIPTION}}"><title>Canada–U.S. border wait times and crossing patterns · CoolCode</title><link rel="stylesheet" href="./style.css"><link rel="alternate" type="application/rss+xml" href="./feed.xml" title="Snapshot diary"><script type="module" src="./app.mjs"></script><link rel="stylesheet" href="./patterns.css"><script type="module" src="./patterns.mjs"></script>{{VISIT_COUNTER}}<link rel="canonical" href="https://coolcode.ca/borderpulse/">
+<!doctype html><html lang="en-CA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="{{DESCRIPTION}}"><title>Canada–U.S. border wait times and crossing patterns · CoolCode</title><link rel="stylesheet" href="./style.css"><link rel="alternate" type="application/rss+xml" href="./feed.xml" title="Snapshot diary"><script type="module" src="./app.mjs"></script><link rel="stylesheet" href="./patterns.css"><script type="module" src="./patterns.mjs"></script><script type="module" src="./standards.mjs"></script>{{VISIT_COUNTER}}<link rel="canonical" href="https://coolcode.ca/borderpulse/">
 </head>
 <body data-tool-id="{{TOOL_ID}}"><a class="skip" href="#quick">Skip to wait reports</a><header><a class="brand" href="https://coolcode.ca/">CoolCode<span>.ca</span></a><nav><a href="./offices/">Office hours</a><a href="#method">Sources &amp; method</a><a href="{{SOURCE_URL}}">Source code</a></nav></header>
 <main><section class="hero"><p class="eyebrow">ENTERING CANADA</p><h1>{{TITLE}}</h1>
@@ -6,8 +6,41 @@
 <nav class="bp-tabs" aria-label="Border views">
 <a href="./" id="current-tab" aria-current="page">Wait reports</a>
 <a href="?view=hours" id="hours-tab">Waits by hour</a>
+<a href="?view=standards" id="standards-tab">Service standards</a>
 <a href="?view=traffic" id="traffic-tab">Traffic by direction</a>
 </nav>
+<section id="standards" hidden aria-label="Monthly CBSA service performance">
+<div id="std-panel" hidden>
+<div class="bp-controls">
+<div class="std-pick">
+<label>Port of entry<select id="std-port"></select></label>
+<label>Report month<select id="std-month"></select></label>
+<a id="std-link">Link to this view</a>
+<a id="std-csv" download="cbsa-service-standards.csv">Port CSV</a>
+</div>
+<div id="std-answer" role="status"></div>
+</div>
+<div class="std-key"><h2 id="std-title"></h2><span>Darker orange means less time meeting the standard. Green marks your selection.</span></div>
+<div class="std-grid" id="std-grid" role="group" aria-labelledby="std-title"></div>
+<p class="help">Select a month to compare all ports. A dash falls outside this release. Shading runs from 60% or less to 100%. Each cell gives the reported percentage.</p>
+<details class="std-evidence" open>
+<summary>Check these figures in the original CSV</summary>
+<div id="std-evidence"></div>
+</details>
+<div class="std-key"><h2 id="std-peers"></h2><a id="std-all" download="cbsa-ports.csv">Month CSV</a></div>
+<p class="help">Choose a port to open its history. Change uses the same month a year earlier, in percentage points. Prior-year comparisons begin in April 2020.</p>
+<div class="std-list" id="std-list"></div>
+</div>
+<p id="std-status" role="status">Opening CBSA’s monthly archive…</p>
+<section id="std-method">
+<h2>How to read the monthly reports</h2>
+<p>The Canada Border Services Agency (CBSA) publishes the percentage of time a port met its service standard. The file gives no counts of travellers, duration of individual waits, or breakdown by lane. It cannot tell us the average delay. We show the percentages as published and do not average them across months or ports.</p>
+<p>The standard can depend on the season, day and service. For example, <a href="https://www.cbsa-asfc.gc.ca/services/serving-servir/standards-normes-2024-2025-eng.html">CBSA’s 2024–25 highway traveller standard</a> used 20 minutes throughout July and August and 10 minutes for most Monday to Thursday travel in other months. The monthly file does not identify a specific threshold. Traffic and access restrictions also varied during the pandemic.</p>
+<p>All 26 ports have 79 monthly values. The 2019 and 2025 calendar years are partial. January through March belong to the fiscal year that began the previous April. The hourly archive and these monthly percentages overlap during April–December 2019 and measure different things.</p>
+<p><a href="https://open.canada.ca/data/en/dataset/000fe5aa-1d77-42d1-bfe7-458c51dacfef">CBSA land border archive</a> · <a href="https://open.canada.ca/data/dataset/000fe5aa-1d77-42d1-bfe7-458c51dacfef/resource/2b5853e4-41b4-4858-86dd-38012e30d5b8/download/land-bwt-opengov-en.csv">Original monthly CSV</a> · <a href="https://open.canada.ca/data/dataset/000fe5aa-1d77-42d1-bfe7-458c51dacfef/resource/795f643b-022f-4470-979f-47e07c846af3/download/data-dictionary-dictionnaire-des-donnees.txt">Data dictionary</a> · <a href="./patterns/wait-sources.json">Source IDs and checksums</a>.</p>
+<p>Source file updated December 16, 2025. CoolCode checked this edition December 18, 2026. Contains information licensed under the <a href="https://open.canada.ca/en/open-government-licence-canada">Open Government Licence – Canada</a>. Port and month selections appear in shared links. No lookup goes to CBSA.</p>
+</section>
+</section>
 <div id="patterns" hidden>
 <section class="bp-controls">
 <h2 id="bp-question">Explore border patterns</h2>
@@ -20,6 +53,7 @@
 </div>
 <div class="bp-period"><strong>Compare</strong><label>Year<select id="bp-ay"></select></label><label>Season or month<select id="bp-am"></select></label><label>Days<select id="bp-aw"></select></label></div>
 <div class="bp-period bp-b"><strong>With</strong><label>Year<select id="bp-by"></select></label><label>Season or month<select id="bp-bm"></select></label><label>Days<select id="bp-bw"></select></label></div>
+<p class="help" id="bp-coverage"></p>
 </div>
 <div id="bp-traffic" hidden>
 <div class="pickers">
@@ -44,20 +78,22 @@
 <p class="help" id="bp-guide"></p>
 <div id="bp-readout" aria-live="polite"></div>
 <div id="bp-yearly"></div>
+<details class="std-evidence" id="bp-proof" hidden><summary>Trace the selected hours to CBSA files</summary><div id="bp-files"></div></details>
 </section>
 <section id="bp-method">
 <h2>How to read these comparisons</h2>
 <div id="bp-wait-source" hidden>
 <p>Each hour uses the last saved Canada Border Services Agency report in that local clock hour on each selected date. This keeps a busy reporting hour from counting more than once. Where clocks repeat, the standard-time hour takes precedence. Closed, missing, unavailable and conflicting entries do not count towards a wait. These past patterns cannot predict your wait today.</p>
 <p>“No delay” means 0–5 minutes. We calculate the lower and upper results separately. The median splits the reports in half. The 90th percentile is the first value at or above 90% of the sorted reports. The percentage over 15 minutes counts only values strictly above 15. Winter groups January, February and December in each selected calendar year.</p>
-<p><a href="https://open.canada.ca/data/en/dataset/000fe5aa-1d77-42d1-bfe7-458c51dacfef">CBSA historical land wait times</a> · English quarterly reports for 2015–2019. The newer monthly service-standard file measures a different outcome.</p>
+<p><a href="https://open.canada.ca/data/en/dataset/000fe5aa-1d77-42d1-bfe7-458c51dacfef">CBSA historical land wait times</a> · One file covers March 31, 2010 through April 4, 2014. The next 23 quarterly files run through December 2019. The first year is partial. Coverage varies by crossing, with only a short 2014 window for Clair, Grand Falls and ST-Léonard. “2015–2019” retains the earlier default comparison. For a different outcome, see <a href="?view=standards">monthly service standards</a>.</p>
+<p>The earliest file uses daylight labels even in winter. We use the printed local clock hour without converting time zones. Where readings disagree at the last timestamp, we exclude only the affected lane. Earlier dates, unreported hours and sparse samples cannot establish that a port was closed. <a href="https://www.cbsa-asfc.gc.ca/data/bwt-taf--ref.odt">Hourly dictionary (ODT)</a> · <a href="https://www.cbsa-asfc.gc.ca/data/bwt-taf--changelog.txt">CBSA duplicate warning</a> · <a href="./patterns/wait-sources.json">All 24 hourly files and monthly sources</a>.</p>
 </div>
 <div id="bp-volume-source" hidden>
 <p><a href="https://open.canada.ca/data/en/dataset/1b1c2b92-b388-47d9-87d4-01aee8d3c3e4">CBSA traveller volumes</a> cover daily land entries into Canada from January 2018 through October 2025. We keep each port code separate, including traffic and commercial entries. A monthly total requires every day to have a reported value. Asterisks and absent days leave a gap.</p>
 <p><a href="https://data.bts.gov/d/keg4-3bc2">U.S. Bureau of Transportation Statistics border crossing data</a> cover monthly entries into the United States from Canada from January 1996 through September 2026. Different ports can report different measures and time spans. Each port may cover several crossings. A reported zero remains zero. Missing months remain blank. Annual shares require 12 complete months and a positive annual total.</p>
 <p>These are recorded passages. The same person can cross repeatedly. Each direction has different reporting areas and traveller definitions. Compare seasonal timing only. Subtracting these series would misstate the balance of travel.</p>
 </div>
-<p>Contains information licensed under the <a href="https://open.canada.ca/en/open-government-licence-canada">Open Government Licence – Canada</a>. Canadian extracts prepared December 13, 2026. U.S. figures verified December 16, 2026. <a href="./patterns/sources.json">Source files and checksums</a>. Selections go into your page link. The browser loads the selected records from CoolCode. No query goes to either border agency.</p>
+<p>Contains information licensed under the <a href="https://open.canada.ca/en/open-government-licence-canada">Open Government Licence – Canada</a>. Canadian traffic and 2015–2019 waits prepared December 13, 2026. Earlier waits added December 18. U.S. figures verified December 16, 2026. <a href="./patterns/sources.json">Source files and checksums</a>. Selections go into your page link. The browser loads the selected records from CoolCode. No query goes to either border agency.</p>
 </section>
 </div>
 <div id="wait-view">

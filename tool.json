@@ -14,7 +14,11 @@
     "US ports",
     "hourly waits",
     "traveller volumes",
-    "seasonality"
+    "seasonality",
+    "CBSA service standards",
+    "historical Canadian border waits",
+    "Peace Arch",
+    "border office hours"
   ],
   "icon": "history",
   "url": "/borderpulse/",
@@ -27,7 +31,7 @@
   },
   "data_info": {
     "mode": "snapshot",
-    "detail": "CBSA publishes Canada-bound waits and land traveller counts. Historical comparisons use Canadian waits from 2015–2019, Canadian entries from 2018–2025 and U.S. BTS inbound counts from 1996–2026.",
+    "detail": "CBSA publishes Canada-bound waits and office services. Separate archives cover hourly waits in 2010–2019, monthly service-standard percentages in 2019–2025, Canadian land entries in 2018–2025 and U.S. inbound counts in 1996–2026.",
     "cadence": "Border waits every 30 minutes. Historical pattern files use fixed editions. CBSA office directory refreshed manually.",
     "probes": [
       {

@@ -18,6 +18,7 @@ def build_offices(root, stage):
     data = json.loads(path.read_text(encoding="utf-8"))
     directory = Path(stage) / "offices"
     directory.mkdir(exist_ok=True)
+    credit = f"""<p>Canada Border Services Agency · <a href="{escape(data['catalogue'])}">Office directory</a> · <a href="{escape(data['url'])}">Source JSON</a> · <a href="{escape(data['dictionary'])}">Service dictionary (XLSX)</a>. Contains information licensed under the <a href="https://open.canada.ca/en/open-government-licence-canada">Open Government Licence – Canada</a>.</p>"""
     routes = []
     links = []
     for office in sorted(data["offices"], key=lambda x: (x["name"], x["number"])):
@@ -35,10 +36,10 @@ def build_offices(root, stage):
         official = f'https://www.cbsa-asfc.gc.ca/do-rb/offices-bureaux/{number}-eng.html'
         body = f'''<p>{escape(', '.join(filter(None, [office['address'], office['city'], office['province']])))}</p><p>CBSA office {number} · directory retrieved {escape(data['retrieved'])}.</p><p>Hours below describe separate services. Confirm schedules and holiday exceptions with CBSA before travelling.</p>{''.join(service_sections) or '<p>No operating hours supplied in this snapshot.</p>'}<h2>Listed services</h2><p>{escape(services)}</p><p><a href="{official}">Current CBSA office record</a> · <a href="../">Search all offices</a> · <a href="../../">Compare reported border waits</a></p>'''
         url = f'{BASE}offices/{number}/'
-        (folder / 'index.html').write_text(render_page(name + ' hours and services', url, body, '../../'), encoding='utf-8')
+        (folder / 'index.html').write_text(render_page(name + ' hours and services', url, body + credit, '../../'), encoding='utf-8')
         routes.append(url)
         links.append(f'<li><a href="./{number}/">{escape(name)}</a> · {escape(office["province"])}</li>')
-    index_body = f'''<p>Search the CBSA directory for traveller, NEXUS, commercial and other services. The directory includes airports and inland offices as well as border crossings.</p><p>Snapshot retrieved {escape(data['retrieved'])}. Confirm current hours with CBSA.</p><label for="office-query">Office, city or service <input id="office-query" type="search" value="Fort Erie"></label><p id="office-status" role="status">Loading the directory…</p><ul id="office-results"></ul><h2>Browse all offices</h2><ul>{''.join(links)}</ul><p>Source: <a href="{escape(data['source'], quote=True)}">Canada Border Services Agency Directory of Offices and Services</a>, Open Government Licence – Canada.</p><script type="module" src="../offices.mjs"></script>'''
+    index_body = f'''<p>Search the CBSA directory for traveller, NEXUS, commercial and other services. The directory includes airports and inland offices as well as border crossings.</p><p>Snapshot retrieved {escape(data['retrieved'])}. Confirm current hours with CBSA.</p><label for="office-query">Office, city or service <input id="office-query" type="search" value="Fort Erie"></label><p id="office-status" role="status">Loading the directory…</p><ul id="office-results"></ul><h2>Browse all offices</h2><ul>{''.join(links)}</ul>{credit}<script type="module" src="../offices.mjs"></script>'''
     (directory / 'index.html').write_text(render_page('Canadian border office hours and services', BASE + 'offices/', index_body, '../'), encoding='utf-8')
     sitemap = ET.Element('urlset', xmlns='http://www.sitemaps.org/schemas/sitemap/0.9')
     for url in [BASE, BASE + 'offices/'] + routes:

@@ -15,7 +15,7 @@ const hoursLabel=h=>String(h).padStart(2,'0')+':00';
 const names=hours?Array.from({length:24},(_,i)=>hoursLabel(i)):monthNames;
 const stored=new Map();
 let meta, groups, yearChoices, selected, seq=0, download, inPercent;
-let ca, us;
+let ca, us, early, evidence;
 const mode=()=>val('direction');
 const choose=(field,setting)=>{
   const key=String(setting);
@@ -31,7 +31,9 @@ function populate(id,code,preset) {
 }
 async function file(name) {
   if(!stored.has(name)) {
-    const r=await fetch(new URL('./patterns/'+name+'.json',import.meta.url));
+    const address=new URL('./patterns/'+name+'.json',import.meta.url);
+    address.search=new URL(import.meta.url).search;
+    const r=await fetch(address);
     if(!r.ok)throw Error('Unavailable file');
     stored.set(name,await r.json());
   }
@@ -52,9 +54,13 @@ function shortcuts(examples) {
   }
 }
 function startHours() {
+  for(const [id,entry] of Object.entries(early.ports)) {
+    if(!meta.hours[id])meta.hours[id]=[entry.sources['2014Q3.csv'][0],entry.sources['2014Q3.csv'][1]+' · Jul–Aug 2014 only'];
+    else if(meta.hours[id][1]==='#N/A')meta.hours[id][1]='';
+  }
   populate('place','hours','blue-water-bridge');
   fill('stat',Object.entries(labels),'p90');
-  const years=[['all','2015–2019'],...Array.from({length:5},(_,i)=>[2015+i,2015+i])];
+  const years=[['all','2015–2019'],['early','2010–2014'],...Array.from({length:10},(_,i)=>[2010+i,2010+i])];
   for(const prefix of ['a','b']) {
     fill(prefix+'y',years,'all');
     fill(prefix+'m',[...Object.entries(periods),...monthNames.map((m,i)=>[i+1,m])],prefix==='a'?'summer':'winter');
@@ -62,6 +68,8 @@ function startHours() {
   }
   shortcuts([
     ['Blue Water weekends',{}],
+    ['Peace Arch · two eras',{place:'peace-arch',ay:'early',by:'all',am:'summer',bm:'summer',hour:'14'}],
+    ['Clair · 2014',{place:'clair',ay:'2014',by:'2014',am:'7',bm:'8',aw:'all',bw:'all'}],
     ['Sumas evenings',{place:'sumas',hour:'18'}],
     ['Weekdays at Ambassador Bridge',{place:'ambassador-bridge',am:'all',bm:'all',aw:'weekday',bw:'weekend',stat:'over'}],
     ['Pacific Highway trucks',{place:'pacific-highway',kind:'1',aw:'weekday',bw:'weekday'}],
@@ -95,7 +103,7 @@ function makeCSV() {
     [['direction','port_code','port','year','measure','month','monthly_count','days_reported','days_in_month','days_suppressed']];
   for(const g of groups)g.points.forEach((r,i)=>{
     rows.push(hours?
-      [meta.hours[val('place')][0],$('kind').selectedOptions[0].text,g.year,g.period,g.day,labels[val('stat')],names[i],r.low,r.high,r.n,r.missing,r.closed,r.uncertain]:
+      [meta.hours[val('place')][0],$('kind').selectedOptions[0].text,yearLabel(g.year),g.period,g.day,labels[val('stat')],names[i],r.low,r.high,r.n,r.missing,r.closed,r.uncertain]:
       [g.code==='ca'?'Into Canada':'Into US',val(g.code),meta[g.code][val(g.code)][0],val('year'),g.unit,names[i],r.count,r.reported,r.totalDays,r.withheld]);
   });
   if(download)URL.revokeObjectURL(download);
@@ -103,15 +111,69 @@ function makeCSV() {
   $('csv').href=download;
 }
 function seasonLabel(m) {return periods[m]?.split(' · ')[0]||monthNames[+m-1]}
+const yearLabel=v=>v==='all'?'2015–2019':v==='early'?'2010–2014':v;
+const isEarly=v=>v==='early'||+v<2015;
+function availablePeriods(reset) {
+  const series=early.ports[val('place')];
+  const short=Object.keys(series.sources).length===1;
+  for(const k of ['a','b']) {
+    for(const opt of $(k+'y').options) {
+      opt.disabled=short?opt.value!=='2014':Number(opt.value)<Number(series.first.slice(0,4));
+    }
+    if(short) {
+      choose(k+'y','2014');
+      if(reset) {
+        choose(k+'m',k==='a'?'7':'8');
+        choose(k+'w','all');
+      }
+    } else if($(k+'y').selectedOptions[0].disabled)choose(k+'y','early');
+  }
+  $('coverage').textContent=(short?'Only a short period was reported. ':'Earlier file coverage · ')+
+    series.first+' to '+series.last+' at this port. Gaps are possible.'+
+    (short?' This crossing has no later quarterly data.':' The 2010–2014 and 2015–2019 selections use separate files.');
+}
 async function getHourly() {
-  const source=await file('hours-'+val('place'));
-  const waits=source[+val('kind')];
-  const metric=val('stat');
-  return ['a','b'].map(k=>{
-    const year=val(k+'y'),period=val(k+'m'),day=val(k+'w');
-    const title=[seasonLabel(period),week[day],year==='all'?'2015–2019':year].join(' · ');
-    return {title,year,period,day,points:hourly(waits,meta.first,{year,period,day,metric})};
+  const code=val('place'), kind=+val('kind'), metric=val('stat');
+  const sets=['a','b'].map(k=>({year:val(k+'y'),period:val(k+'m'),day:val(k+'w')}));
+  const [old,newer]=await Promise.all([
+    sets.some(g=>isEarly(g.year))?file('early-'+code):null,
+    sets.some(g=>!isEarly(g.year))?file('hours-'+code):null
+  ]);
+  return sets.map(({year,period,day})=>{
+    const older=isEarly(year);
+    const title=[seasonLabel(period),week[day],yearLabel(year)].join(' · ');
+    const points=hourly((older?old:newer)[kind],older?early.ports[code].first:meta.first,
+      {year:year==='early'?'all':year,period,day,metric});
+    return {title,year,period,day,points};
   });
+}
+function traceHours() {
+  const code=val('place'), origins=early.ports[code].sources;
+  const box=$('files');
+  const lane=val('kind')==='0'?'Travellers Flow':'Commercial Flow';
+  box.replaceChildren(el('p','Use the listed office name, Updated local time and '+lane+
+    ' for the chosen dates. Keep the final reading per local hour. Links cover the source files for each selected year or range.'));
+  const links=new Map();
+  for(const g of groups) {
+    if(isEarly(g.year)) {
+      for(const [name,[label]] of Object.entries(origins)) {
+        if(name.startsWith('2014Q')&&g.year!=='early'&&g.year!=='2014')continue;
+        links.set(name,label);
+      }
+    } else {
+      for(let year=2015;year<=2019;year++)if(g.year==='all'||year===+g.year)
+        for(let q=1;q<=4;q++)links.set(year+'Q'+q+'.csv',meta.hours[code][0]);
+    }
+  }
+  const ul=el('ul');
+  for(const [name,label] of links) {
+    const li=el('li'), a=el('a',name+' · '+label);
+    a.href=evidence.files[name].url;
+    li.append(a);
+    ul.append(li);
+  }
+  box.append(ul);
+  $('proof').hidden=false;
 }
 async function getTraffic(ticket,preset) {
   const showCA=mode()!=='us',showUS=mode()!=='ca';
@@ -226,6 +288,7 @@ function draw() {
   highlight();
   detail();
   makeCSV();
+  if(hours)traceHours();
 }
 function detail() {
   const readout=$('readout');
@@ -356,7 +419,7 @@ async function init() {
   preview.href='#bp-results';
   preview.hidden=true;
   hero.append(preview);
-  document.querySelector('.hero .eyebrow').textContent=hours?'ENTERING CANADA · 2015–2019':'LAND ENTRIES · CANADA & THE UNITED STATES';
+  document.querySelector('.hero .eyebrow').textContent=hours?'ENTERING CANADA · 2010–2019':'LAND ENTRIES · CANADA & THE UNITED STATES';
   document.querySelector('.intro').textContent=hours?'Compare local hours for a Canadian port across seasons, years or days of the week. These are historical wait estimates.':
     'Explore travellers entering Canada and people or vehicles entering the United States. Counts describe recorded crossings. For delays, choose Waits by hour.';
   $('question').textContent=hours?'When were waits longer?':'Which months saw more crossings?';
@@ -366,11 +429,16 @@ async function init() {
   selected=query.has(hours?'hour':'month')&&Number.isInteger(index)&&index>=0&&index<names.length?index:hours?14:7;
   try {
     meta=await file('ports');
+    if(hours)[early,evidence]=await Promise.all([file('early'),file('wait-sources')]);
     const fields=hours?startHours():startTraffic();
     for(const field of fields) {
       if(query.has(field))choose(field,query.get(field));
-      $(field).addEventListener('change',()=>refresh());
+      $(field).addEventListener('change',()=>{
+        if(field==='place')availablePeriods(true);
+        refresh();
+      });
     }
+    if(hours)availablePeriods(!query.has('am')&&!query.has('bm'));
     await refresh(query);
   } catch(e) {
     $('status').textContent='The port directory is unavailable. Please reload the page or open the original data below.';

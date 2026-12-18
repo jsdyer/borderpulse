@@ -10,6 +10,7 @@ import tempfile
 from urllib.parse import urlsplit
 from offices_pages import build_offices
 from day_pages import publish_days
+from historical_waits import verify as verify_history
 
 ROOT = Path(__file__).resolve().parents[1]
 SLUG = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
@@ -105,6 +106,7 @@ def build(root=ROOT):
         (stage / ".nojekyll").touch()
         from build_data import assemble
         assemble(root, stage)
+        verify_history(stage / "patterns")
         build_offices(root, stage)
         publish_days(stage)
         version_assets(stage)

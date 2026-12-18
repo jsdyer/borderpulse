@@ -1,0 +1,234 @@
+{
+  "dataset": "000fe5aa-1d77-42d1-bfe7-458c51dacfef",
+  "catalogue": "https://open.canada.ca/data/en/dataset/000fe5aa-1d77-42d1-bfe7-458c51dacfef",
+  "licence": "https://open.canada.ca/en/open-government-licence-canada",
+  "cataloguePublished": "2014-04-04",
+  "catalogueModified": "2025-11-27",
+  "reviewed": "2026-12-18",
+  "files": {
+    "2010-2014.csv": {
+      "resource": "3f5628d0-11c0-4dd8-a813-0185c914985b",
+      "url": "https://www.cbsa-asfc.gc.ca/data/bwt-taf-2010-2014-eng.csv",
+      "published": null,
+      "createdInCatalogue": "2016-12-01",
+      "modified": null,
+      "sha256": "f2d659aded960784543ec3bf8af4eb17a6230727a10010152254997ffd814f26"
+    },
+    "2014Q2.csv": {
+      "resource": "f7377119-3e38-4671-b0ab-dc19d19f4de6",
+      "url": "https://www.cbsa-asfc.gc.ca/data/bwt-taf-2014-04-05--2014-06-30-en.csv",
+      "published": null,
+      "createdInCatalogue": "2016-12-01",
+      "modified": null,
+      "sha256": "8ad3fd8e58a7c48d5cecc1e76839b508264f2723d81319a9cd5e056cb919e179"
+    },
+    "2014Q3.csv": {
+      "resource": "c54ecc25-d287-47b2-b335-b1c070fa5e4f",
+      "url": "https://www.cbsa-asfc.gc.ca/data/bwt-taf-2014-07-01--2014-09-30-en.csv",
+      "published": null,
+      "createdInCatalogue": "2016-12-01",
+      "modified": null,
+      "sha256": "b12f340e074e178478e3d657f6cde386ccb5f1fd9c05c8340b561d7e62d341c0"
+    },
+    "2014Q4.csv": {
+      "resource": "7a24ca24-0149-45c4-875b-fec77a5e988d",
+      "url": "https://www.cbsa-asfc.gc.ca/data/bwt-taf-2014-10-01--2014-12-31-en.csv",
+      "published": null,
+      "createdInCatalogue": "2016-12-01",
+      "modified": null,
+      "sha256": "8633eee1afff0c952bbf66b338299534cded5c2908547adfee7a3eec8f2292db"
+    },
+    "2015Q1.csv": {
+      "resource": "878da3aa-fd74-4516-a528-0de31be86035",
+      "url": "https://www.cbsa-asfc.gc.ca/data/bwt-taf-2015-01-01--2015-03-31-en.csv",
+      "published": null,
+      "createdInCatalogue": "2016-12-01",
+      "modified": null,
+      "sha256": "84a7cfc44396c767b694dd7433f6c71dd8526288db7953ed5f5914f3d16fe916"
+    },
+    "2015Q2.csv": {
+      "resource": "12c0b635-82de-42fa-8bbc-c5a5da82d4c5",
+      "url": "https://www.cbsa-asfc.gc.ca/data/bwt-taf-2015-04-01--2015-06-30-en.csv",
+      "published": null,
+      "createdInCatalogue": "2016-12-01",
+      "modified": null,
+      "sha256": "f61dce3cc6f3df66d3422e7e9db95b420b662b330e8ba999b2df9d793f2aa4e2"
+    },
+    "2015Q3.csv": {
+      "resource": "26cf068e-1be4-4375-8c23-f9e8a1c5582b",
+      "url": "https://www.cbsa-asfc.gc.ca/data/bwt-taf-2015-07-01--2015-09-30-en.csv",
+      "published": null,
+      "createdInCatalogue": "2016-12-01",
+      "modified": null,
+      "sha256": "336960674c9ce83a775649363064425827d53bbd0bcaffeec384896bb859e3c0"
+    },
+    "2015Q4.csv": {
+      "resource": "ef176ac6-576c-4152-b93b-03a0d0401159",
+      "url": "https://www.cbsa-asfc.gc.ca/data/bwt-taf-2015-10-01--2015-12-31-en.csv",
+      "published": null,
+      "createdInCatalogue": "2016-12-01",
+      "modified": null,
+      "sha256": "cafe8126f257451b73ee815b73a3bc3fdba1a196622e8a8bf9fe9f29a27c448d"
+    },
+    "2016Q1.csv": {
+      "resource": "6a9075d2-6135-4c79-a908-3f1f025a5d81",
+      "url": "https://www.cbsa-asfc.gc.ca/data/bwt-taf-2016-01-01--2016-03-31-en.csv",
+      "published": null,
+      "createdInCatalogue": "2016-12-01",
+      "modified": null,
+      "sha256": "c7560a272c6775c6361635b80088e9a6761c285e50aadf0d6fe1dfb1dcac12e2"
+    },
+    "hourly.odt": {
+      "resource": "a0e18243-4b3c-4d03-9c9b-42f13997d83f",
+      "url": "https://www.cbsa-asfc.gc.ca/data/bwt-taf--ref.odt",
+      "published": null,
+      "createdInCatalogue": "2016-12-01",
+      "modified": null,
+      "sha256": "4c2bd06f49bf0f0d68bb4bdc7e98ae4bac4f844dc72368e35ba03ef77d9e5073"
+    },
+    "hourly.txt": {
+      "resource": "d1394f4c-b620-419e-a597-5d8765095f67",
+      "url": "https://www.cbsa-asfc.gc.ca/data/bwt-taf--changelog.txt",
+      "published": null,
+      "createdInCatalogue": "2016-12-01",
+      "modified": null,
+      "sha256": "dd17b033d2d249f07316ae68a85523f62d42c18127ad1d3a19b9d772438c64a4"
+    },
+    "2016Q2.csv": {
+      "resource": "9390bd94-9673-49b7-bc23-ecd01fd7aff5",
+      "url": "https://www.cbsa-asfc.gc.ca/data/bwt-taf-2016-04-01--2016-06-30-en.csv",
+      "published": null,
+      "createdInCatalogue": "2017-03-10",
+      "modified": null,
+      "sha256": "7b778864d5365c79e227ffa4b52113b06a575774bc20a1e008e8c699ff4ded9c"
+    },
+    "2016Q3.csv": {
+      "resource": "4eccf5e3-dd97-4cc2-b3c2-77c358fa2d5e",
+      "url": "https://www.cbsa-asfc.gc.ca/data/bwt-taf-2016-07-01--2016-09-30-en.csv",
+      "published": null,
+      "createdInCatalogue": "2017-03-10",
+      "modified": null,
+      "sha256": "05a94f1d8e006b88d5dec1afc65d5969f87ff478c5019d46e1915bdaca00fdee"
+    },
+    "2016Q4.csv": {
+      "resource": "e3bc8c3b-44dc-4557-9f73-356c68a92988",
+      "url": "https://www.cbsa-asfc.gc.ca/data/bwt-taf-2016-10-01--2016-12-31-en.csv",
+      "published": null,
+      "createdInCatalogue": "2017-03-10",
+      "modified": null,
+      "sha256": "c8d2dd0447000b66db5cd00b0c8e30bf47e28c5432638d19dcdea6cc5e12076b"
+    },
+    "2017Q1.csv": {
+      "resource": "d2c0b17a-0586-4f0c-a675-623ddb66c23f",
+      "url": "https://www.cbsa-asfc.gc.ca/data/bwt-taf-2017-01-01--2017-03-31-en.csv",
+      "published": null,
+      "createdInCatalogue": "2017-09-27",
+      "modified": null,
+      "sha256": "97bf938bd11eade242d676ad6c399be25379897c829a3e395cd00202bc5edd5d"
+    },
+    "2017Q2.csv": {
+      "resource": "a7919924-1d40-4086-8bcc-3da4de0e7c20",
+      "url": "https://www.cbsa-asfc.gc.ca/data/bwt-taf-2017-04-01--2017-06-30-en.csv",
+      "published": null,
+      "createdInCatalogue": "2017-09-27",
+      "modified": null,
+      "sha256": "2897dbbacb36bdc444f5bb0b365cdfd3d3b7270f0d100821c32fc81b316cf361"
+    },
+    "2017Q3.csv": {
+      "resource": "36e25d2d-4039-44e2-9028-102f0301a9e3",
+      "url": "https://www.cbsa-asfc.gc.ca/data/bwt-taf-2017-07-01--2017-09-30-en.csv",
+      "published": null,
+      "createdInCatalogue": "2018-07-15",
+      "modified": null,
+      "sha256": "60a70eb263dd8ca171500b3ba7cb4cf6c07ca6f2168f793708d625d2f0f8e7d1"
+    },
+    "2017Q4.csv": {
+      "resource": "27af2142-c036-481a-97b6-5f87c943ddbf",
+      "url": "https://www.cbsa-asfc.gc.ca/data/bwt-taf-2017-10-01--2017-12-31-en.csv",
+      "published": null,
+      "createdInCatalogue": "2018-07-15",
+      "modified": null,
+      "sha256": "9f64c0c80c743f566109c98e71d23edf5ba36de7997e68e8086ac2e3b8f78fa6"
+    },
+    "2018Q1.csv": {
+      "resource": "d0895f7e-6c38-46a0-be90-d902c7398b9f",
+      "url": "https://www.cbsa-asfc.gc.ca/data/bwt-taf-2018-01-01--2018-03-31-en.csv",
+      "published": null,
+      "createdInCatalogue": "2018-07-20",
+      "modified": null,
+      "sha256": "890aaf436ba47382469beaaf01d2041ae03260f0461c787988005e9c2e3e51d3"
+    },
+    "2018Q2.csv": {
+      "resource": "03f422d1-3e2e-46d7-80f8-e07dfb480d62",
+      "url": "https://www.cbsa-asfc.gc.ca/data/bwt-taf-2018-04-01--2018-06-30-en.csv",
+      "published": null,
+      "createdInCatalogue": "2019-07-17",
+      "modified": null,
+      "sha256": "c1a3128ff39e73942c71c8fcd1eac45be5d4c607b97281c18b76ca27e9fec87f"
+    },
+    "2018Q3.csv": {
+      "resource": "72bb3c68-6af1-4776-aafa-7b4b56b0368d",
+      "url": "https://www.cbsa-asfc.gc.ca/data/bwt-taf-2018-07-01--2018-09-30-en.csv",
+      "published": null,
+      "createdInCatalogue": "2019-07-17",
+      "modified": null,
+      "sha256": "f823b608c4b495c135b7ec7e273c35d6593ce421bcebf8565d904a5da42c5b5e"
+    },
+    "2018Q4.csv": {
+      "resource": "7cca69d8-7052-468f-a277-09d6591244db",
+      "url": "https://www.cbsa-asfc.gc.ca/data/bwt-taf-2018-10-01--2018-12-31-en.csv",
+      "published": null,
+      "createdInCatalogue": "2019-07-17",
+      "modified": null,
+      "sha256": "35e8767076faae360afd33dcc8d80a444065cd8dffc465030648f8e98e867efe"
+    },
+    "2019Q1.csv": {
+      "resource": "c41fbf6b-d9d3-45ae-aca9-435d3684c8ca",
+      "url": "https://www.cbsa-asfc.gc.ca/data/bwt-taf-2019-01-01--2019-03-31-en.csv",
+      "published": null,
+      "createdInCatalogue": "2019-07-17",
+      "modified": null,
+      "sha256": "5c8bdf7479562312826f2db09fefea5e5441f3e3b46cbdc3edfe26cc8bb56c14"
+    },
+    "2019Q2.csv": {
+      "resource": "e2fc1969-3e9d-4e9d-8b71-ed52b58474cd",
+      "url": "https://www.cbsa-asfc.gc.ca/data/bwt-taf-2019-04-01--2019-06-30-en.csv",
+      "published": null,
+      "createdInCatalogue": "2019-07-31",
+      "modified": null,
+      "sha256": "3a0b43c8116ba0cfcf10411f44cc5ede834976872e636620e36f6911855b1798"
+    },
+    "2019Q3.csv": {
+      "resource": "32e1a1eb-2ccd-48bd-a4a1-2a68db094126",
+      "url": "https://www.cbsa-asfc.gc.ca/data/bwt-taf-2019-07-01--2019-09-30-en.csv",
+      "published": null,
+      "createdInCatalogue": "2020-03-25",
+      "modified": null,
+      "sha256": "53b810d1ff38d9d050f42c4223e175530c88dd4cb853fd398def35e64fa76932"
+    },
+    "2019Q4.csv": {
+      "resource": "274c529c-17b7-48d4-b816-20bf303de867",
+      "url": "https://www.cbsa-asfc.gc.ca/data/bwt-taf-2019-10-01--2019-12-31-en.csv",
+      "published": null,
+      "createdInCatalogue": "2020-03-30",
+      "modified": null,
+      "sha256": "55b70386c068abe0a9c37a135df80ea47c58724de5a39c4796c00b9754deb5c7"
+    },
+    "standards.csv": {
+      "resource": "2b5853e4-41b4-4858-86dd-38012e30d5b8",
+      "url": "https://open.canada.ca/data/dataset/000fe5aa-1d77-42d1-bfe7-458c51dacfef/resource/2b5853e4-41b4-4858-86dd-38012e30d5b8/download/land-bwt-opengov-en.csv",
+      "published": "2024-07-04",
+      "createdInCatalogue": "2024-07-04",
+      "modified": "2025-12-16",
+      "sha256": "24a4deb7819ed36d456732cd7482a5ba504c6e38aa31bd8bf949a2ff407398e7"
+    },
+    "standards.txt": {
+      "resource": "795f643b-022f-4470-979f-47e07c846af3",
+      "url": "https://open.canada.ca/data/dataset/000fe5aa-1d77-42d1-bfe7-458c51dacfef/resource/795f643b-022f-4470-979f-47e07c846af3/download/data-dictionary-dictionnaire-des-donnees.txt",
+      "published": "2024-07-04",
+      "createdInCatalogue": "2024-07-04",
+      "modified": "2024-07-10",
+      "sha256": "f5375411eb2bd8a0b7f0f562bd23012eb9c4ba905d2826cd51eaeab415b62254"
+    }
+  }
+}
