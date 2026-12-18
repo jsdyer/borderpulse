@@ -1,4 +1,4 @@
-"""Build the distinct pre-2015 hours and 2019–25 monthly standards editions offline after download."""
+"""Build the distinct pre-2015 and Q1 2020 hours and 2019–25 monthly standards editions offline after download."""
 import argparse
 import calendar
 import csv
@@ -108,6 +108,68 @@ def early(cache, out, ports):
     print('Earlier crossing-hours',sum(r['hours'] for r in by_port.values()),len(by_port),'ports')
 
 
+Q1_FILE = '2020Q1-fr.csv'
+FR_FIELDS = ['Nom du bureau','Emplacement','Mise à jour','Débit / Expéditions commerciales','Débit / Voyageurs']
+FR_STATUS = {'Aucun délai':-1,'Fermé':-2,'Temporairement fermé':-2,
+             'Entrée manquante':-3,"Ne s'applique pas":-4}
+FR_NAMES = {
+    'Chemin Woodstock':'woodstock-road','Pont Blue Water':'blue-water-bridge',
+    'Pont de Fort Frances':'fort-frances-bridge','Pont des Mille-Îles':'thousand-islands-bridge',
+    'Pont Peace':'peace-bridge','Pont Queenston-Lewiston':'queenston-lewiston-bridge',
+    'Pont Rainbow':'rainbow-bridge','St. Stephen - 3e pont':'st-stephen-3rd-bridge',
+    'Tunnel de Windsor/Detroit':'windsor-and-detroit-tunnel'
+}
+FR_STAMP = re.compile(r'(\d{4}-\d\d-\d\d) ([AEPMC][SD]T) ([01]\d|2[0-3]):00 \2')
+
+
+def french_delay(value):
+    if value in FR_STATUS:
+        return FR_STATUS[value]
+    if not re.fullmatch('[0-9]{1,4}',value):
+        raise ValueError('Unknown French CBSA status')
+    return delay(value)
+
+
+def french_quarter(cache,out,ports):
+    keys = {name:code for code,(name,_) in ports.items()} | FR_NAMES
+    start = date(2020,1,1)
+    end = date(2020,3,31)
+    size = 24*((end-start).days+1)
+    slots = {code:[None]*size for code in ports}
+    info = {}
+    before = after = inside = 0
+    for name, city, stamp, commercial, traveller in read_csv(cache/Q1_FILE,FR_FIELDS,'cp1252'):
+        match = FR_STAMP.fullmatch(stamp)
+        if not match or name not in keys:
+            raise ValueError('Check French Q1 office or repeated zone')
+        day = date.fromisoformat(match[1])
+        code = keys[name]
+        label = info.setdefault(code,dict(name=name,city=city))
+        if (label['name'],label['city'])!=(name,city):
+            raise ValueError('Conflicting office label')
+        t,c = french_delay(traveller),french_delay(commercial)
+        if day==start-timedelta(days=1):
+            before+=1
+        elif day==end+timedelta(days=1):
+            after+=1
+        elif start<=day<=end:
+            i = (day-start).days*24+int(match[3])
+            slots[code][i] = choose(slots[code][i],0,t,c)
+            inside+=1
+        else:
+            raise ValueError('Unexpected French Q1 date')
+    if (before,inside,after,len(info))!=(33,80379,27,26) or info.keys()!=ports.keys():
+        raise ValueError('Incomplete French Q1 source')
+    for code,rows in slots.items():
+        target = out/('q1-'+code+'.json')
+        dump(target,[[r[lane] if r else None for r in rows] for lane in (1,2)])
+        info[code].update(hours=sum(r is not None for r in rows),
+                          conflicts=[sum(bool(r and r[lane]==-5) for r in rows) for lane in (1,2)],
+                          sha256=digest(target))
+    dump(out/'q1.json',dict(first=start.isoformat(),last=end.isoformat(),file=Q1_FILE,
+         before=before,inside=inside,after=after,ports=info))
+
+
 def monthly(records):
     results = {}
     for port, month, fy, amount in records:
@@ -130,25 +192,27 @@ def monthly(records):
 
 
 def verify(folder):
-    for item in ('standards.json', 'early.json', 'wait-sources.json'):
+    for item in PINNED:
         if digest(folder/item) != PINNED[item]:
             raise ValueError('Unreviewed CBSA release or changed history index')
-    index = json.loads((folder/'early.json').read_text(encoding='utf-8'))
-    for code, info in index['ports'].items():
-        if digest(folder/('early-'+code+'.json')) != info['sha256']:
-            raise ValueError('Changed CBSA crossing history for ' + code)
+    for prefix in ('early','q1'):
+        index = json.loads((folder/(prefix+'.json')).read_text(encoding='utf-8'))
+        for code, info in index['ports'].items():
+            if digest(folder/(prefix+'-'+code+'.json')) != info['sha256']:
+                raise ValueError('Changed CBSA crossing history for ' + code)
 
 
 PINNED = {
     "standards.json": "7e8cf8ca85a7ea3d20515914f32b6e5dbf3f37f97013dde361c9658645d60749",
     "early.json": "a9fee391b635691b8b3c19e18af7a17c599b86b9e60e94b67e9163a28ba5d23a",
-    "wait-sources.json": "87c631502202d7d07c5a093f74aa53f072189286f5f0c22a5007ea82b474ca8d"
+    "wait-sources.json": "739684c8e882b2c1ca7ee17720260f18b9cf006eae07f178a8e9d3e9a0924182",
+    "q1.json": "c23715d7da870fc05113c7667d6bf4d7a86f196f2d729274b552e77181f6fc13"
 }
 
 def generate(cache):
     cache.mkdir(parents=True, exist_ok=True)
     sources = json.loads((OUT/'wait-sources.json').read_text(encoding='utf-8'))['files']
-    for filename in (*FILES,'standards.csv','standards.txt','hourly.odt','hourly.txt'):
+    for filename in (*FILES,Q1_FILE,'standards.csv','standards.txt','hourly.odt','hourly.txt'):
         source = sources[filename]
         path = fetch(cache,{},filename,source['url'])
         if digest(path)!=source['sha256']:
@@ -157,9 +221,10 @@ def generate(cache):
     with tempfile.TemporaryDirectory(dir=cache) as tmp:
         out = Path(tmp)
         early(cache,out,ports)
+        french_quarter(cache,out,ports)
         dump(out/'standards.json',monthly(read_csv(cache/'standards.csv',MONTHLY)))
         (out/'wait-sources.json').write_bytes((OUT/'wait-sources.json').read_bytes())
-        print({p:digest(out/p) for p in ['standards.json','early.json','wait-sources.json']})
+        print({p:digest(out/p) for p in PINNED})
         verify(out)
         for item in out.glob('*.json'):
             (OUT/item.name).write_bytes(item.read_bytes())

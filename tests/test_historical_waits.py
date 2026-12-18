@@ -14,14 +14,34 @@ class HistoricalWaitTests(unittest.TestCase):
     def test_checked_files_and_all_official_editions(self):
         h.verify(h.OUT)
         sources = json.loads((h.OUT/'wait-sources.json').read_text())
-        self.assertEqual(len(sources['files']),28)
-        self.assertEqual(len(set(f['resource'] for f in sources['files'].values())),28)
+        self.assertEqual(len(sources['files']),29)
+        self.assertEqual(len(set(f['resource'] for f in sources['files'].values())),29)
         self.assertEqual(sources['files']['standards.csv']['modified'],'2025-12-16')
         quarterlies = json.loads((h.OUT/'sources.json').read_text())
         for name,row in sources['files'].items():
             if name in quarterlies:
                 self.assertEqual([row['sha256'],row['url']],
                                  [quarterlies[name]['sha256'],quarterlies[name]['url']])
+
+    def test_french_quarter_boundaries_lanes_and_conflicts(self):
+        meta=json.loads((h.OUT/'q1.json').read_text())
+        self.assertEqual((meta['first'],meta['last']),('2020-01-01','2020-03-31'))
+        self.assertEqual((meta['before'],meta['inside'],meta['after']),(33,80379,27))
+        self.assertEqual(len(meta['ports']),26)
+        self.assertEqual(sum(p['hours'] for p in meta['ports'].values()),56742)
+        self.assertEqual([sum(p['conflicts'][i] for p in meta['ports'].values()) for i in (0,1)],[5529,4903])
+        for code,p in meta['ports'].items():
+            t,c=json.loads((h.OUT/('q1-'+code+'.json')).read_text())
+            self.assertEqual((len(t),len(c)),(91*24,91*24))
+            self.assertEqual([t.count(-5),c.count(-5)],p['conflicts'])
+            self.assertEqual(t.count(None),len(t)-p['hours'])
+        t,c=json.loads((h.OUT/'q1-aldergrove.json').read_text())
+        self.assertEqual((t[8],c[8],t[14],c[14]),(-5,-5,-5,-1))
+        self.assertEqual([h.french_delay(x) for x in ['Aucun délai','Fermé','Temporairement fermé',
+                          'Entrée manquante',"Ne s'applique pas",'281']],[-1,-2,-2,-3,-4,281])
+        with self.assertRaises(ValueError):
+            h.french_delay('unknown')
+        self.assertFalse(h.FR_STAMP.fullmatch('2020-02-01 PST 03:00 EST'))
 
     def test_corrupted_monthly_edition_rejected(self):
         with tempfile.TemporaryDirectory() as folder:

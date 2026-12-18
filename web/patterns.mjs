@@ -15,7 +15,7 @@ const hoursLabel=h=>String(h).padStart(2,'0')+':00';
 const names=hours?Array.from({length:24},(_,i)=>hoursLabel(i)):monthNames;
 const stored=new Map();
 let meta, groups, yearChoices, selected, seq=0, download, inPercent;
-let ca, us, early, evidence;
+let ca, us, early, quarter, evidence;
 const mode=()=>val('direction');
 const choose=(field,setting)=>{
   const key=String(setting);
@@ -60,7 +60,7 @@ function startHours() {
   }
   populate('place','hours','blue-water-bridge');
   fill('stat',Object.entries(labels),'p90');
-  const years=[['all','2015–2019'],['early','2010–2014'],...Array.from({length:10},(_,i)=>[2010+i,2010+i])];
+  const years=[['all','2015–2019'],['early','2010–2014'],...Array.from({length:10},(_,i)=>[2010+i,2010+i]),['2020','Q1 2020 · Jan–Mar']];
   for(const prefix of ['a','b']) {
     fill(prefix+'y',years,'all');
     fill(prefix+'m',[...Object.entries(periods),...monthNames.map((m,i)=>[i+1,m])],prefix==='a'?'summer':'winter');
@@ -70,6 +70,7 @@ function startHours() {
     ['Blue Water weekends',{}],
     ['Peace Arch · two eras',{place:'peace-arch',ay:'early',by:'all',am:'summer',bm:'summer',hour:'14'}],
     ['Clair · 2014',{place:'clair',ay:'2014',by:'2014',am:'7',bm:'8',aw:'all',bw:'all'}],
+    ['Coutts · February',{place:'coutts',ay:'2019',by:'2020',am:'2',bm:'2',aw:'all',bw:'all',hour:'16'}],
     ['Sumas evenings',{place:'sumas',hour:'18'}],
     ['Weekdays at Ambassador Bridge',{place:'ambassador-bridge',am:'all',bm:'all',aw:'weekday',bw:'weekend',stat:'over'}],
     ['Pacific Highway trucks',{place:'pacific-highway',kind:'1',aw:'weekday',bw:'weekday'}],
@@ -111,7 +112,7 @@ function makeCSV() {
   $('csv').href=download;
 }
 function seasonLabel(m) {return periods[m]?.split(' · ')[0]||monthNames[+m-1]}
-const yearLabel=v=>v==='all'?'2015–2019':v==='early'?'2010–2014':v;
+const yearLabel=v=>v==='all'?'2015–2019':v==='early'?'2010–2014':v==='2020'?'Q1 2020':v;
 const isEarly=v=>v==='early'||+v<2015;
 function availablePeriods(reset) {
   const series=early.ports[val('place')];
@@ -127,22 +128,31 @@ function availablePeriods(reset) {
         choose(k+'w','all');
       }
     } else if($(k+'y').selectedOptions[0].disabled)choose(k+'y','early');
+    const partial=val(k+'y')==='2020';
+    for(const opt of $(k+'m').options){
+      opt.disabled=partial&&!['all','1','2','3'].includes(opt.value);
+      if(opt.value==='all')opt.text=partial?'Jan–Mar':periods.all;
+    }
+    if($(k+'m').selectedOptions[0].disabled)choose(k+'m','all');
   }
   $('coverage').textContent=(short?'Only a short period was reported. ':'Earlier file coverage · ')+
     series.first+' to '+series.last+' at this port. Gaps are possible.'+
     (short?' This crossing has no later quarterly data.':' The 2010–2014 and 2015–2019 selections use separate files.');
+  if(val('ay')==='2020'||val('by')==='2020')
+    $('coverage').textContent+=' Q1 2020 covers January through March only. The French file has repeated timestamps. Conflicting readings are excluded by lane. March travel restrictions limit comparisons.';
 }
 async function getHourly() {
   const code=val('place'), kind=+val('kind'), metric=val('stat');
   const sets=['a','b'].map(k=>({year:val(k+'y'),period:val(k+'m'),day:val(k+'w')}));
-  const [old,newer]=await Promise.all([
+  const [old,newer,q1]=await Promise.all([
     sets.some(g=>isEarly(g.year))?file('early-'+code):null,
-    sets.some(g=>!isEarly(g.year))?file('hours-'+code):null
+    sets.some(g=>!isEarly(g.year)&&g.year!=='2020')?file('hours-'+code):null,
+    sets.some(g=>g.year==='2020')?file('q1-'+code):null
   ]);
   return sets.map(({year,period,day})=>{
-    const older=isEarly(year);
-    const title=[seasonLabel(period),week[day],yearLabel(year)].join(' · ');
-    const points=hourly((older?old:newer)[kind],older?early.ports[code].first:meta.first,
+    const older=isEarly(year),partial=year==='2020';
+    const title=[partial&&period==='all'?'Jan–Mar':seasonLabel(period),week[day],yearLabel(year)].join(' · ');
+    const points=hourly((older?old:partial?q1:newer)[kind],older?early.ports[code].first:partial?quarter.first:meta.first,
       {year:year==='early'?'all':year,period,day,metric});
     return {title,year,period,day,points};
   });
@@ -155,7 +165,10 @@ function traceHours() {
     ' for the chosen dates. Keep the final reading per local hour. Links cover the source files for each selected year or range.'));
   const links=new Map();
   for(const g of groups) {
-    if(isEarly(g.year)) {
+    if(g.year==='2020'){
+      const p=quarter.ports[code];
+      links.set(quarter.file,p.name+' · '+p.city);
+    } else if(isEarly(g.year)) {
       for(const [name,[label]] of Object.entries(origins)) {
         if(name.startsWith('2014Q')&&g.year!=='early'&&g.year!=='2014')continue;
         links.set(name,label);
@@ -164,6 +177,11 @@ function traceHours() {
       for(let year=2015;year<=2019;year++)if(g.year==='all'||year===+g.year)
         for(let q=1;q<=4;q++)links.set(year+'Q'+q+'.csv',meta.hours[code][0]);
     }
+  }
+  if(links.has(quarter.file)){
+    const p=quarter.ports[code],laneIndex=+val('kind');
+    const field=laneIndex?'Débit / Expéditions commerciales':'Débit / Voyageurs';
+    box.append(el('p','Q1 2020 · Nom du bureau, Mise à jour and '+field+'. The zone is printed twice. Across the full quarter at this port, '+number(p.conflicts[laneIndex])+' of '+number(p.hours)+' reported hours had conflicting values in this lane.'));
   }
   const ul=el('ul');
   for(const [name,label] of links) {
@@ -419,7 +437,7 @@ async function init() {
   preview.href='#bp-results';
   preview.hidden=true;
   hero.append(preview);
-  document.querySelector('.hero .eyebrow').textContent=hours?'ENTERING CANADA · 2010–2019':'LAND ENTRIES · CANADA & THE UNITED STATES';
+  document.querySelector('.hero .eyebrow').textContent=hours?'ENTERING CANADA · 2010–2019 + Q1 2020':'LAND ENTRIES · CANADA & THE UNITED STATES';
   document.querySelector('.intro').textContent=hours?'Compare local hours for a Canadian port across seasons, years or days of the week. These are historical wait estimates.':
     'Explore travellers entering Canada and people or vehicles entering the United States. Counts describe recorded crossings. For delays, choose Waits by hour.';
   $('question').textContent=hours?'When were waits longer?':'Which months saw more crossings?';
@@ -429,12 +447,12 @@ async function init() {
   selected=query.has(hours?'hour':'month')&&Number.isInteger(index)&&index>=0&&index<names.length?index:hours?14:7;
   try {
     meta=await file('ports');
-    if(hours)[early,evidence]=await Promise.all([file('early'),file('wait-sources')]);
+    if(hours)[early,quarter,evidence]=await Promise.all([file('early'),file('q1'),file('wait-sources')]);
     const fields=hours?startHours():startTraffic();
     for(const field of fields) {
       if(query.has(field))choose(field,query.get(field));
       $(field).addEventListener('change',()=>{
-        if(field==='place')availablePeriods(true);
+        if(hours&&['place','ay','by'].includes(field))availablePeriods(field==='place');
         refresh();
       });
     }

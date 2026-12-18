@@ -229,6 +229,14 @@
       "createdInCatalogue": "2024-07-04",
       "modified": "2024-07-10",
       "sha256": "f5375411eb2bd8a0b7f0f562bd23012eb9c4ba905d2826cd51eaeab415b62254"
+    },
+    "2020Q1-fr.csv": {
+      "resource": "fd22f9a1-1597-4961-9954-e189f0bfb45c",
+      "url": "https://www.cbsa-asfc.gc.ca/data/bwt-taf-2020-01-01--2020-03-31-fr.csv",
+      "published": null,
+      "createdInCatalogue": "2020-04-14",
+      "modified": null,
+      "sha256": "e36f87dc146b5391e3de2b5e76fad2c8f8a99b7806b2006bc2b6b420621bdbc3"
     }
   }
 }

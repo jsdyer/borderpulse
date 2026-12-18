@@ -134,6 +134,23 @@ with socketserver.TCPServer(('127.0.0.1',0),Handler) as server:
   page.locator('#bp-readout b').first.wait_for()
   assert '117 usable' in page.inner_text('#bp-readout') and '45 min' in page.inner_text('#bp-readout')
   assert page.locator('#bp-files a').count()==24
+  page.locator('#bp-shortcuts a',has_text='Coutts').click()
+  page.locator('#bp-readout b').first.wait_for()
+  assert page.locator('#bp-by').input_value()=='2020'
+  assert page.locator('#bp-bm option[value="4"]').evaluate('o=>o.disabled')
+  assert '25 min' in page.inner_text('#bp-readout') and '29 usable' in page.inner_text('#bp-readout')
+  assert page.locator('#bp-files a').count()==5
+  assert page.locator('#bp-files a').last.get_attribute('href').endswith('2020-03-31-fr.csv')
+  assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+1')
+  page.reload()
+  page.locator('#bp-readout b').first.wait_for()
+  assert page.locator('#bp-bm').input_value()=='2'
+  page.select_option('#bp-ay','2020')
+  page.wait_for_url('**ay=2020**')
+  assert page.locator('#bp-files a').count()==1
+  page.select_option('#bp-by','all')
+  page.wait_for_url('**by=all**')
+  assert not page.locator('#bp-bm option[value="4"]').evaluate('o=>o.disabled')
   page.locator('#standards-tab').click()
   page.locator('#std-grid button').first.wait_for()
   assert not page.locator('#quick').is_visible() and not page.locator('#bp-results').is_visible()
