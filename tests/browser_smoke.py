@@ -13,6 +13,10 @@ with socketserver.TCPServer(('127.0.0.1',0),Handler) as server:
   assert page.locator('#national-current .crossing-card').count() >= 20
   assert not page.locator('#national-current').is_visible()
   assert not page.locator('#rows').is_visible()
+  page.locator('#crossing-province').select_option('ON')
+  assert 'Rainbow Bridge' in page.locator('#crossing').inner_text()
+  assert 'Peace Arch' not in page.locator('#crossing').inner_text()
+  page.locator('#crossing-province').select_option('')
   page.locator('#crossing').select_option('peace-arch')
   assert 'CBSA reported' in page.locator('#answer').inner_text()
   (ROOT/'browser-checks').mkdir(exist_ok=True)
@@ -30,6 +34,12 @@ with socketserver.TCPServer(('127.0.0.1',0),Handler) as server:
   page.reload()
   page.locator('.day-card').first.wait_for()
   assert page.locator('#compare').input_value()=='2026-11-27'
+  first=page.locator('#day').input_value()
+  page.locator('#swap-days').click()
+  assert page.locator('#day').input_value()=='2026-11-27'
+  assert page.locator('#compare').input_value()==first
+  assert 'compare='+first in page.locator('#permalink').get_attribute('href')
+  page.locator('#swap-days').click()
   page.locator('#day').select_option('2019-12-26')
   assert 'usable waits' in page.locator('#answer').inner_text()
   page.locator('#latest').click()

@@ -5,6 +5,12 @@ import {analyse,present,reportAge} from './model.mjs';
 const $=id=>document.getElementById(id),el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;};
 const link=(label,url)=>{const a=el('a',label);if(/^https:\/\//.test(url)||/^\.\//.test(url))a.href=url;return a;};
 let current,data,history=[],visible=[],page=0,loadVersion=0;const size=40;const state={q:'',facets:{},min:'',max:'',days:'30'};
+// Keep examples and source dates beside the active reports on all four tabs.
+const tab=new URLSearchParams(location.search).get('view');
+const notes=$('site-notes');
+if(tab==='standards')$('std-method').before(notes);
+else if(tab==='hours'||tab==='traffic')$('bp-method').before(notes);
+else $('quick').after(notes);
 const settings=await (await fetch('./settings.json')).json();
 let favourites=[];try{favourites=JSON.parse(localStorage.getItem('coolcode:borderpulse:favourites')||'null')||settings.favourites;if(!Array.isArray(favourites))favourites=[];}catch{}
 const overview=el('section',undefined,'panel');overview.id='national-current';$('national-slot').append(overview);

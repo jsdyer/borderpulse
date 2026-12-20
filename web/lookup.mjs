@@ -35,17 +35,25 @@ function dayCard(day,rows){
 }
 export function startLookup(data,settings,favourites,toggle){
  const crossing=$('crossing'),day=$('day'),compare=$('compare'),answer=$('answer');
+ const province=$('crossing-province');
+ const regions=new Map(data.records.filter(r=>r.province).map(r=>[r.crossing,r.province]));
  const latest=new Map(data.records.filter(r=>r.series==='Current report').map(r=>[r.crossing,r]));
  const names=new Map(data.records.map(r=>[r.crossing,r.crossing_name]));
+ // Include places with only archived reports, even when no current wait is given.
+ for(const [id,row] of latest)if(row.province)regions.set(id,row.province);
+ for(const area of [...new Set(regions.values())].sort())province.add(new Option(area,area));
  const initial=new URLSearchParams(location.search);
  let ageTimer;
  let selected=initial.get('crossing')||favourites().find(id=>names.has(id))||'peace-arch';
  if(!names.has(selected))selected=latest.keys().next().value;
  let days,dates;
+ function visibleCrossings(){
+  return [...names.keys()].filter(id=>!province.value||regions.get(id)===province.value).sort((a,b)=>Number(favourites().includes(b))-Number(favourites().includes(a))||names.get(a).localeCompare(names.get(b)));
+ }
  function options(){
-  const ids=[...names.keys()].sort((a,b)=>Number(favourites().includes(b))-Number(favourites().includes(a))||names.get(a).localeCompare(names.get(b)));
-  crossing.replaceChildren(...ids.map(id=>new Option((favourites().includes(id)?'★ ':'')+names.get(id)+(latest.get(id)?.province?' · '+latest.get(id).province:''),id)));
+  crossing.replaceChildren(...visibleCrossings().map(id=>new Option((favourites().includes(id)?'★ ':'')+names.get(id)+(regions.has(id)?' · '+regions.get(id):''),id)));
   crossing.value=selected;
+  crossing.title=crossing.selectedOptions[0]?.text||'';
  }
  function choose(id,date='',other='',save=true){
   selected=id;options();days=daysFor(data.records,id);dates=[...days.keys()].sort().reverse();
@@ -60,6 +68,7 @@ export function startLookup(data,settings,favourites,toggle){
   $('compare-label').hidden=!d||dates.length<2;
   compare.replaceChildren(new Option('Just this day',''),...dates.filter(x=>x!==d).map(x=>new Option(dayLabel(x),x)));
   if(other!==d && days.has(other))compare.value=other;
+  $('swap-days').hidden=!d||!compare.value;
   $('latest').hidden=!d;
   $('past').hidden=Boolean(d)||!dates.length;
   $('past').textContent=dates.length?'See reports for '+dayLabel(dates[0]):'No saved dates';
@@ -107,7 +116,19 @@ export function startLookup(data,settings,favourites,toggle){
   $('save-crossing').textContent=saved?'★ Saved on this device':'☆ Save crossing';
   $('save-crossing').setAttribute('aria-pressed',String(saved));
  }
- crossing.disabled=day.disabled=false;
+ province.disabled=crossing.disabled=day.disabled=false;
+ province.onchange=()=>{
+  if(!province.value||regions.get(selected)===province.value){options();return;}
+  // Preserve the old share format. The crossing ID is enough to restore the report.
+  const first=visibleCrossings()[0];
+  if(first)choose(first);
+ };
+ $('swap-days').onclick=()=>{
+  if(!day.value||!compare.value)return;
+  const previous=day.value;
+  day.value=compare.value;
+  show(previous);
+ };
  crossing.onchange=()=>choose(crossing.value);
  day.onchange=()=>show(compare.value);
  compare.onchange=()=>show(compare.value);

@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 280" fill="none">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#a2dae5"/><stop offset=".75" stop-color="#f5f0cf"/>
+    </linearGradient>
+    <linearGradient id="haze">
+      <stop stop-color="#f7f5e9"/><stop offset="1" stop-color="#f7f5e9" stop-opacity="0"/>
+    </linearGradient>
+    <path id="fir" d="M0 0l-8 22 4-2-8 16 6-2-11 16 7-2-12 18 19-3v9h6v-9l19 3-13-19 9 4L7 33l6 3-9-17 5 4Z"/>
+    <g id="grove">
+      <use href="#fir" transform="translate(10 45) scale(.4)"/>
+      <use href="#fir" transform="translate(20 29) scale(.6)"/>
+      <use href="#fir" transform="translate(34 19) scale(.78)"/>
+      <use href="#fir" transform="translate(54 28) scale(.64)"/>
+      <use href="#fir" transform="translate(72 9) scale(.93)"/>
+      <use href="#fir" transform="translate(96 38) scale(.5)"/>
+    </g>
+    <g id="kiosk">
+      <path d="M0 0h19v43H0Z" fill="#244956"/>
+      <path d="M3 0h12v41H3Z" fill="#b0cbca"/>
+      <path d="M-3 2h25v5H-3ZM2 9h15v14H2Z" fill="#153b40"/>
+      <path d="M4 10h11l-4 11H4Z" fill="#448287"/>
+      <path d="M5 27h9v13H5Z" fill="#647a75"/>
+      <path d="M-4 41v-8M21 41v-8" stroke="#f6be51" stroke-width="3"/>
+    </g>
+    <g id="lane">
+      <path d="M0 0h65v16H0Z" fill="#e7e9d6"/>
+      <rect x="15" y="2" width="35" height="12" rx="2" fill="#006744"/>
+      <path d="M27 10l5-5 5 5M32 6v6" stroke="white" stroke-width="1.8"/>
+      <use href="#kiosk" transform="translate(-10 17)"/>
+    </g>
+    <g id="car">
+      <path d="M-2 30L45 28L61 37L54 40H3Z" fill="#183343" opacity=".55"/>
+      <rect x="1" y="21" width="8" height="16" rx="2" fill="#132f37"/>
+      <rect x="41" y="21" width="8" height="16" rx="2" fill="#132f37"/>
+      <path d="M0 16L6 3Q7 0 12 0H38Q43 0 44 3L50 16V30H0Z" fill="currentColor"/>
+      <path d="M8 4H42L45 13H5Z" fill="#153743"/>
+      <path d="M10 4H30L20 12H7Z" fill="#638a97"/>
+      <path d="M0 16H50M1 26H49" stroke="#fff1c4" stroke-width="1.6"/>
+      <path d="M1 18H13L10 23H1ZM49 18H37L40 23H49Z" fill="#bd2820"/>
+      <path d="M0 27H50V33H0Z" fill="#132f37"/>
+      <path d="M20 25H30V30H20Z" fill="#e4eadf"/>
+      <path d="M0 14H-4M50 14H54" stroke="#183743" stroke-width="3"/>
+    </g>
+    <g id="post">
+      <rect x="0" width="5" height="27" fill="#dfe4ca"/>
+      <rect x="0" y="5" width="5" height="9" fill="#253735"/>
+      <circle cx="2.5" cy="9.5" r="1.5" fill="#fff39f"/>
+    </g>
+  </defs>
+  <rect width="840" height="280" fill="url(#sky)"/>
+  <path d="M116 54Q181 46 198 47Q219 27 252 40Q271 37 285 46L359 54ZM563 68L602 59Q612 45 644 47Q663 32 672 36Q708 31 718 49Q743 44 765 58L840 65V69Z" fill="#f8f8e5" opacity=".86"/>
+  <path d="M38 127L151 86L211 101L295 69L334 89L395 51L418 62L466 25L521 72L554 49L613 90L675 66L712 87L771 46L840 83V191H38Z" fill="#699fab"/>
+  <path d="M299 72L330 91L295 81L273 92ZM357 76L395 51L418 62L466 25L518 70L487 58L476 49L480 66L451 50L416 87L423 71L394 60ZM519 74L555 49L593 78L565 69L554 57L541 72ZM723 82L771 46L808 69L772 55L742 81L747 71Z" fill="#fafbec"/>
+  <path d="M213 101L260 86L290 101L334 88L395 51L378 83L403 76L465 26L433 71L455 64L393 111L545 75L553 51L591 93L666 78L707 92L761 74L834 113V176H213Z" fill="#447f88"/>
+  <path d="M0 137L233 92L322 114L369 97L470 121L544 105L631 117L720 86L791 97L840 80V188H0Z" fill="#609583"/>
+  <g fill="#3b796c">
+    <use href="#grove" transform="translate(160 84)"/><use href="#grove" transform="translate(252 94)"/>
+    <use href="#grove" transform="translate(355 102)"/><use href="#grove" transform="translate(466 108)"/>
+    <use href="#grove" transform="translate(568 103)"/><use href="#grove" transform="translate(660 86)"/>
+    <use href="#grove" transform="translate(771 78)"/>
+  </g>
+  <path d="M0 156L320 150L441 162L790 137L840 155V280H0Z" fill="#a2b85a"/>
+  <path d="M0 280L387 175H724L840 233V280Z" fill="#4c5e61"/>
+  <path d="M0 280L390 175H395L100 280ZM145 280L422 175H452L281 280ZM692 175L840 252V280H789L659 175Z" fill="#748383"/>
+  <path d="M141 280L391 176H398L164 280ZM673 176L811 280H837L682 176Z" fill="#ffdd67"/>
+  <path d="M277 280L447 176M440 280L514 176M599 280L592 176M743 280L659 176" stroke="#fffbe6" stroke-width="6" stroke-dasharray="29 17 16 11 10 6 6 4"/>
+  <path d="M0 217L337 186L366 182L76 272L0 276ZM707 175L792 157L840 161V231Z" fill="#668a3f"/>
+  <g fill="#185748">
+    <use href="#grove" transform="translate(154 57) scale(1.7)"/>
+    <use href="#grove" transform="translate(263 83) scale(1.4)"/>
+    <use href="#grove" transform="translate(662 75) scale(1.4)"/>
+    <use href="#grove" transform="translate(740 51) scale(1.6)"/>
+  </g>
+  <path d="M324 164H740V182H324Z" fill="#244b49"/>
+  <path d="M332 164H761M344 173H711" stroke="#a8c7b2" stroke-width="3" stroke-dasharray="9 3"/>
+  <path d="M365 119H696L682 133H375Z" fill="#213e3f"/>
+  <path d="M351 112L398 101H657L710 112Z" fill="#a63520"/>
+  <path d="M350 111H712V119H350Z" fill="#e45a35"/>
+  <use href="#lane" x="401" y="119"/><use href="#lane" x="466" y="119"/><use href="#lane" x="531" y="119"/><use href="#lane" x="596" y="119"/>
+  <use href="#kiosk" x="651" y="136"/>
+  <path d="M389 178H674L688 184H368Z" fill="#193942" opacity=".68"/>
+  <path d="M604 101V51" stroke="#294441" stroke-width="2"/>
+  <path d="M605 54C616 60 636 49 652 55V77C636 71 616 82 605 76Z" fill="#fefbf0"/>
+  <path d="M605 54Q612 56 617 55V77Q612 78 605 76ZM640 54Q648 53 652 55V77Q648 75 640 76Z" fill="#d93624"/>
+  <path d="M628 59l2 4 2-1-1 5 4-2-1 2 2 1-5 4h-2v3h-1v-3h-2l-5-4 1-1v-2l4 2-1-5 2 1Z" fill="#d93624"/>
+  <path d="M316 175L313 121M712 176L715 116" stroke="#c0c7b9" stroke-width="4"/>
+  <rect x="303" y="113" width="25" height="11" rx="2" fill="#e5e2c4"/>
+  <path d="M306 120h19" stroke="#d12d18" stroke-width="4"/>
+  <use href="#post" transform="translate(249 189) scale(.7)"/><use href="#post" transform="translate(173 216)"/>
+  <use href="#post" transform="translate(733 182) scale(.75)"/><use href="#post" transform="translate(785 209)"/>
+  <path d="M0 230L302 183L319 184L0 245ZM775 181L840 210V220L768 184Z" fill="#dce4dd"/>
+  <g fill="#093f37">
+    <use href="#fir" transform="translate(234 89) scale(1.8)"/>
+    <use href="#fir" transform="translate(112 28) scale(2.9)"/>
+    <use href="#fir" transform="translate(791 44) scale(2.2)"/>
+    <use href="#fir" transform="translate(825 75) scale(2)"/>
+  </g>
+  <use href="#car" transform="translate(480 165) scale(.49)" color="#f4e9b6"/>
+  <use href="#car" transform="translate(607 168) scale(.58)" color="#e8eee6"/>
+  <use href="#car" transform="translate(449 181) scale(.72)" color="#a4d3dc"/>
+  <use href="#car" transform="translate(637 194) scale(.85)" color="#e79231"/>
+  <use href="#car" transform="translate(507 202) scale(1.36)" color="#ce4030"/>
+  <use href="#car" transform="translate(313 212) scale(1.73)" color="#e6eada"/>
+  <rect width="290" height="280" fill="url(#haze)"/>
+</svg>
