@@ -20,10 +20,9 @@ async function initialise() {
         const item = document.createElement('li');
         const link = document.createElement('a');
         link.href = `./${encodeURIComponent(office.number)}/`;
-        link.textContent = office.name;
-        const place = document.createElement('span');
-        place.textContent = ` — ${[office.city, office.province].filter(Boolean).join(', ')}`;
-        item.append(link, place);
+        const entry = document.getElementById(`office-${office.number}`);
+        link.textContent = entry?.textContent ?? office.name;
+        item.append(link);
         results.append(item);
       }
     }

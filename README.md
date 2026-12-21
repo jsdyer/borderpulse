@@ -49,6 +49,8 @@ Try [Peace Arch on November 26 and 27](https://coolcode.ca/borderpulse/days/peac
 
 ## Refresh the office directory
 
+Browse offices by province or territory, or search for an office, city, service or CBSA office number. Office links include the location and, when names and places coincide, the office number. Each record links to other entries with that name and up to four with the same city and province, prioritizing shared service codes. Confirm service availability on the official office record before travelling.
+
 The [CBSA office directory](https://open.canada.ca/data/en/dataset/1018c301-d359-4077-8d9b-4e9fbe6a223f) has a separate [JSON download](https://www.cbsa-asfc.gc.ca/data/cbsa-offices-services-bureaux-asfc-en.json) and [service dictionary](https://www.cbsa-asfc.gc.ca/data/data-dictionary-dictionnaire-donnees-en.xlsx). Its JSON resource was first published July 24, 2026. In the December 18, 2026 snapshot, 1,086 service locations include 137 without operating hours. The source references an unlabelled service ID 24 at 44 locations. We keep the original number and show the missing label explicitly. Service and office IDs are separate. Neither identifies a monthly wait record. No email addresses or phone fields are imported.
 
 Run `python3 scripts/refresh_offices.py` to download the CBSA office directory. Review the updated `data/offices.json`, run the normal checks and publish `main`. This is a separate manual snapshot from the 30-minute wait-time collector. Individual office pages show the retrieval date and link to the current CBSA record.

@@ -192,6 +192,14 @@ with socketserver.TCPServer(('127.0.0.1',0),Handler) as server:
   page.locator('#office-results a',has_text='Fort Erie (Peace Bridge)').click()
   assert 'CBSA office 1003' in page.inner_text('main') and 'NEXUS' in page.inner_text('main')
   assert page.locator('a[href$=".xlsx"]').count()==1
+  page.set_viewport_size({'width':320,'height':780})
+  assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+1')
+  page.locator('a[href="../#province-ON"]').click()
+  page.locator('#province-ON').wait_for()
+  page.locator('#office-query').fill("Grand Falls")
+  page.locator('#office-results a',has_text='Grand Falls, NL').first.click()
+  page.locator('a[href="../79/"]').click()
+  assert 'Grand Falls, NB' in page.title()
   assert not errors,errors
   browser.close()
  server.shutdown()

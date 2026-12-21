@@ -6,6 +6,7 @@ import tempfile
 import unittest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from build import ROOT, build, metadata
+from offices_pages import build_offices
 
 
 class BuildTests(unittest.TestCase):
@@ -65,6 +66,34 @@ class BuildTests(unittest.TestCase):
             self.assertIn('observations.json',html)
         self.assertIn('80 min',home)
         self.assertIn('40 min',home)
+
+    def test_office_links_keep_namesakes_distinct_and_local(self):
+        path = self.root / "data/offices.json"
+        data = json.loads(path.read_text())
+        def entry(num, name, city, province):
+            return dict(number=str(num), name=name, city=city, province=province,
+                        address="", schedules=[], services=[], serviceIds=[])
+        data["offices"] = [
+            entry(1, "A & B", "Town", "ON"), entry(2, "A & B", "Town", "ON"),
+            entry(3, "Airport", "Town", "ON"), entry(4, "Depot", "Town", "AB"),
+            entry(5, "Docks", "", "ON"), entry(6, "Wharf", "", "ON"),
+        ]
+        path.write_text(json.dumps(data))
+        stage = self.root / "site"
+        stage.mkdir()
+        build_offices(self.root, stage)
+        directory = stage / "offices"
+        index = (directory / "index.html").read_text()
+        first = (directory / "1/index.html").read_text()
+        self.assertIn('id="province-ON"', index)
+        self.assertIn('href="../#province-ON"', first)
+        self.assertIn('A &amp; B, Town, ON · CBSA office 1', index)
+        self.assertIn('<h1>A &amp; B, Town, ON · CBSA office 1 · CBSA services</h1>', first)
+        self.assertIn('href="../2/">A &amp; B, Town, ON · CBSA office 2', first)
+        self.assertIn('href="../3/">Airport, Town, ON', first)
+        for n in (1, 4, 5, 6):
+            self.assertNotIn(f'href="../{n}/"', first)
+        self.assertNotIn('href="../6/"', (directory / '5/index.html').read_text())
 
     def test_url_matches_tool_id(self):
         self.edit(url="/different/")
