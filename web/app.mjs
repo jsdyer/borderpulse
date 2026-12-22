@@ -10,15 +10,16 @@ const tab=new URLSearchParams(location.search).get('view');
 const notes=$('site-notes');
 if(tab==='standards')$('std-method').before(notes);
 else if(tab==='hours'||tab==='traffic')$('bp-method').before(notes);
-else $('quick').after(notes);
-const settings=await (await fetch('./settings.json')).json();
-let favourites=[];try{favourites=JSON.parse(localStorage.getItem('coolcode:borderpulse:favourites')||'null')||settings.favourites;if(!Array.isArray(favourites))favourites=[];}catch{}
+else { $('quick').after(notes); $('road-tools').hidden=false; }
+const showsReports=!['hours','traffic','standards'].includes(tab);
+const settings=showsReports?await loadJSON('./settings.json').catch(()=>null):null;
+let favourites=[];try{favourites=JSON.parse(localStorage.getItem('coolcode:borderpulse:favourites')||'null')||settings?.favourites||[];if(!Array.isArray(favourites))favourites=[];}catch{}
 const overview=el('section',undefined,'panel');overview.id='national-current';$('national-slot').append(overview);
 let lookup,initialFeed;
 function toggleFavourite(id){
  favourites=favourites.includes(id)?favourites.filter(x=>x!==id):[...favourites,id];
  try{localStorage.setItem('coolcode:borderpulse:favourites',JSON.stringify(favourites));}catch{}
- currentBoard();lookup?.refresh();
+ if(data)currentBoard();lookup?.refresh();
 }
 function inspect(name){state.q=$('query').value='';state.facets={crossing_name:name,series:'Current report'};page=0;makeControls();render();$('advanced').open=true;$('explorer').scrollIntoView();}
 $('use-crossing').onclick=()=>inspect(lookup.name());
@@ -50,7 +51,7 @@ async function loadJSON(path){const response=await fetch(path);if(!response.ok)t
 async function expand(raw){
  const result={...raw,records:[...raw.records]};
  if(raw.source_shards){const shard=raw.source_shards.find(s=>s.province===state.province&&s.version===state.version);if(!shard)throw new Error('Province/version shard unavailable');result.records=await loadJSON('./'+shard.file);result.loaded_shard=shard;}
- if(raw.baseline_file){const baseline=await loadJSON(raw.baseline_file);result.records=[...baseline.records,...result.records];result.baseline=baseline;if(raw.observations_file){const observations=await loadJSON(raw.observations_file);result.records.push(...asOf(observations,raw.captured_at));}}
+ if(raw.baseline_file){const [baseline,observations]=await Promise.all([loadJSON(raw.baseline_file),raw.observations_file&&loadJSON(raw.observations_file)]);result.records=[...baseline.records,...result.records];result.baseline=baseline;if(observations){result.records.push(...asOf(observations,raw.captured_at));}}
  return result;
 }
 async function reloadSelection(){const version=++loadVersion;$('export').disabled=true;$('status').textContent='Loading selected saved dataset…';try{const raw=$('snapshot').value==='current'?current:await loadJSON('./'+$('snapshot').value);const expanded=await expand(raw);if(version!==loadVersion)return;data=expanded;makeControls();metadata();render();}catch(e){if(version===loadVersion){$('snapshot').value=data===initialFeed?'current':history.find(h=>h.captured_at===data.captured_at)?.file||'current';makeControls();render();$('status').textContent='That capture could not be loaded. The previous report is still shown. Try another time.';}console.error(e);}}
@@ -63,7 +64,49 @@ function metadata(){
 }
 $('query').addEventListener('input',()=>{state.q=$('query').value;page=0;render();});$('previous').addEventListener('click',()=>{page--;render();});$('next').addEventListener('click',()=>{page++;render();});$('snapshot').addEventListener('change',async()=>{state.facets={...(config.defaults||{})};page=0;await reloadSelection();});
 $('export').addEventListener('click',()=>{const u=URL.createObjectURL(new Blob([csv(visible,config.columns)],{type:'text/csv;charset=utf-8'}));const a=link('CSV',u);a.href=u;a.download=config.id+'-filtered.csv';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);});
-if(!["hours","traffic","standards"].includes(new URLSearchParams(location.search).get("view"))) try{[current,history]=await Promise.all([loadJSON('./data/current.json'),loadJSON('./data/history.json')]);data=initialFeed=await expand(current);lookup=startLookup(data,settings,()=>favourites,toggleFavourite);$('archive-count').textContent=history.length+' capture'+(history.length===1?'':'s');$('archive-date').textContent='Archive began '+history[0].captured_at.slice(0,10);for(const h of [...history].reverse()){const o=el('option',`${h.captured_at.replace('T',' ').slice(0,16)} UTC · ${h.count.toLocaleString()} records`);o.value=h.file;$('snapshot').append(o);}for(const h of [...history].reverse().slice(0,16)){const li=el('li');li.append(el('strong',h.captured_at.slice(0,10)),el('span',h.initial?'First captured baseline':`${h.added} added · ${h.changed} changed · ${h.removed} removed`),el('small',`${h.count.toLocaleString()} records`),link('Download capture','./'+h.file));$('history').append(li);}state.facets={...(config.defaults||{})};makeControls();metadata();render();}catch(e){$('answer').textContent='The saved reports could not load. Try reloading or follow the official CBSA link below.';$('status').textContent='The saved dataset could not be loaded. Try reloading or open the repository archive.';console.error(e);}
+// Give the small, most recent feed priority. The archive is much larger.
+// A dated link waits for the saved day rather than flashing today's values.
+async function loadReports(){
+ const initial=new URLSearchParams(location.search);
+ try {
+  current=await loadJSON('./data/current.json');
+  if(!settings)throw Error('Missing settings');
+  if(!initial.has('day')&&(!initial.has('crossing')||current.records.some(r=>r.crossing===initial.get('crossing')))){
+   lookup=startLookup(current,settings,()=>favourites,toggleFavourite,true);
+  }
+  const [archive,expanded]=await Promise.all([loadJSON('./data/history.json'),expand(current)]);
+  history=archive;
+  data=initialFeed=expanded;
+  if(lookup)lookup.withHistory(data);
+  else lookup=startLookup(data,settings,()=>favourites,toggleFavourite,false);
+  $('archive-count').textContent=history.length+' capture'+(history.length===1?'':'s');
+  $('archive-date').textContent='Archive began '+history[0].captured_at.slice(0,10);
+  for(const h of [...history].reverse()){
+   const o=el('option',h.captured_at.replace('T',' ').slice(0,16)+' UTC · '+h.count.toLocaleString()+' records');
+   o.value=h.file;
+   $('snapshot').append(o);
+  }
+  for(const h of [...history].reverse().slice(0,16)){
+   const li=el('li');
+   li.append(el('strong',h.captured_at.slice(0,10)),el('span',h.initial?'First captured baseline':h.added+' added · '+h.changed+' changed · '+h.removed+' removed'),
+    el('small',h.count.toLocaleString()+' records'),link('Download capture','./'+h.file));
+   $('history').append(li);
+  }
+  $('use-crossing').disabled=false;
+  state.facets={...(config.defaults||{})};
+  makeControls();
+  metadata();
+  render();
+ } catch(e) {
+  const message=lookup?'Saved days could not load. Latest reports are still shown.':
+   'The saved reports could not load. Try reloading or follow the official CBSA link below.';
+  if(lookup)$('stamp').textContent=message;
+  else $('answer').textContent=message;
+  $('status').textContent=message;
+  console.error(e);
+ }
+}
+if(showsReports)await loadReports();
 
 function revealAnchor(){
  const target=document.getElementById(location.hash.slice(1));

@@ -13,6 +13,29 @@ with socketserver.TCPServer(('127.0.0.1',0),Handler) as server:
   assert page.locator('#national-current .crossing-card').count() >= 20
   assert not page.locator('#national-current').is_visible()
   assert not page.locator('#rows').is_visible()
+  page.fill('#road-search','Blaine')
+  assert page.locator('#road-list [data-id=peace-arch]').count()==1
+  page.press('#road-search','ArrowDown')
+  page.press('#road-search','Enter')
+  assert page.locator('#road-list').is_hidden()
+  page.select_option('#crossing','peace-arch')
+  page.select_option('#versus','pacific-highway')
+  assert page.locator('.port-card').count()==2
+  assert page.locator('.port-card.A .hours-link').get_attribute('href')=='./offices/405/'
+  page.fill('#detour','17')
+  assert page.inner_text('#difference')
+  assert 'detour=' not in page.url and 'versus=pacific-highway' in page.url
+  page.click('#swap-routes')
+  assert page.input_value('#crossing')=='pacific-highway' and page.input_value('#detour')=='0'
+  page.reload()
+  page.wait_for_selector('#day:enabled',timeout=60000)
+  assert page.input_value('#versus')=='peace-arch'
+  page.select_option('#versus','')
+  assert page.locator('#detour-panel').is_hidden() and page.locator('.port-card').count()==1
+  for w in [1280,980,751,390,320]:
+   page.set_viewport_size({'width':w,'height':900})
+   assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+1'), w
+  page.set_viewport_size({'width':1280,'height':900})
   page.locator('#crossing-province').select_option('ON')
   assert 'Rainbow Bridge' in page.locator('#crossing').inner_text()
   assert 'Peace Arch' not in page.locator('#crossing').inner_text()

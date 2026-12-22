@@ -8,6 +8,16 @@ Open https://coolcode.ca/borderpulse/
 Open Service standards to compare August at Douglas (Peace Arch) across years. The percentages describe time meeting a standard. Use Waits by hour for historical delays in minutes, Wait reports for recent conditions and the office directory for schedules.
 <!-- /coolcode:guide -->
 
+## Compare two crossings
+
+Try [Rainbow Bridge and Peace Bridge](https://coolcode.ca/borderpulse/?crossing=rainbow-bridge&versus=peace-bridge#quick). Search for either border town, province code or crossing name, then choose another port as B. Each card gives the crossing’s own CBSA report time and links to the separate office directory. The feed check time is in UTC. The page loads the compact latest reports first so a delay in loading the archive need not block the latest waits.
+
+To check the traveller comparison, open the [saved report](https://coolcode.ca/borderpulse/data/current.json) and find the two crossing IDs in `records`. Compare `reported_at` and the traveller `lower` and `upper` bounds with the [rolling CBSA CSV](https://www.cbsa-asfc.gc.ca/bwt-taf/bwt-eng.csv) using `source_name` and the local timestamp. The CSV changes throughout the day. For B’s possible saving in minutes, subtract B’s upper bound and your added drive from A’s lower bound. Repeat using A’s upper and B’s lower. For example, if A reports 20 minutes and B reports 0–5 minutes, adding an 8-minute drive to B leaves a possible saving of 7–12 minutes. This is an illustration. Commercial reports appear separately and never enter that calculation.
+
+Only use numeric traveller waits from the same latest capture, at most 15 minutes apart. Skip any report older than the configured age limit, over ten minutes ahead of the device clock or without a valid report time. A blank, closed or inapplicable value cannot stand in for zero. A longer approach queue, eligibility restrictions, tolls or changed conditions may outweigh the reported difference. Check current CBSA conditions and hours before setting out.
+
+Crossing links contain `crossing` and `versus` (or `versus=off` for one port). Each open loads the latest published snapshot. Your search and extra driving minutes remain local. Changing either crossing resets the extra drive. Your saved A crossings stay in this browser. Use the date menu to switch to the historical view.
+
 ## Historical questions
 
 - [How often did Peace Arch meet its service standard in August?](https://coolcode.ca/borderpulse/?view=standards&port=douglas-peace-arch&month=2025-08) The CBSA reported 86.83% of the time in August 2025 and 85.75% in August 2024. Subtract the earlier value for a change of +1.08 percentage points. Select any month in the grid for results across all 26 ports. Download the selected port’s history or all results for that month.
@@ -32,6 +42,10 @@ The historical tabs read fixed files independently of the 30-minute collector. T
 Selections are stored in the browser address for sharing. Opening a link sends public identifiers to the site. The browser fetches only the chosen historical files from CoolCode.
 
 ## Expand or customize
+
+In [web/settings.json](web/settings.json), each list in `comparison_groups` is a set of example crossings. The first available alternative to A becomes B. Every reporting crossing remains selectable, including those outside the examples. `offices` pairs reviewed crossing IDs with the office numbers in [data/offices.json](data/offices.json). For an ambiguous site, leave the key out to link the searchable directory. Run the model tests and browser checks below after changing either list. A push changing that settings file or the browser smoke test also runs the ordinary source collector.
+
+The road illustration is decorative. Barlow Semi Condensed, DM Sans and IBM Plex Mono are served locally with their OFL notices in [web/fonts](web/fonts).
 
 Run `python3 scripts/historical_waits.py "$(mktemp -d)"` to reproduce the earlier hours, Q1 2020 and the full monthly table. It verifies five hourly CSVs, both dictionaries, the changelog and the monthly CSV against `web/patterns/wait-sources.json`. It stages and validates the converted files before copying them. A changed edition requires independent review of the catalogue IDs, dates, expected counts, layouts and keys before updating the manifest and reviewed hashes in `scripts/historical_waits.py`. Retain prior editions under separate names. The offline build checks data hashes, and the browser requests only the selected port files for hour comparisons.
 
@@ -118,6 +132,10 @@ The current board includes **every row in the national CBSA feed** (29 crossings
 Save crossings with the star button. Favourites stay on this browser in `coolcode:borderpulse:favourites` and sort first after refresh; removing a star clears that entry. No account or cookie is required. Reports older than two hours are visibly marked stale. The source's literal timezone label is preserved, even when its seasonal label looks unusual; future-dated reports are flagged. Office hours and U.S.-bound conditions link to their official services, and are not inferred from Canadian wait reports. We have not verified a supported CBP data feed for embedding U.S.-bound values.
 
 ## Expand or customize
+
+In [web/settings.json](web/settings.json), each list in `comparison_groups` is a set of example crossings. The first available alternative to A becomes B. Every reporting crossing remains selectable, including those outside the examples. `offices` pairs reviewed crossing IDs with the office numbers in [data/offices.json](data/offices.json). For an ambiguous site, leave the key out to link the searchable directory. Run the model tests and browser checks below after changing either list. A push changing that settings file or the browser smoke test also runs the ordinary source collector.
+
+The road illustration is decorative. Barlow Semi Condensed, DM Sans and IBM Plex Mono are served locally with their OFL notices in [web/fonts](web/fonts).
 
 Edit `web/settings.json`: `aliases` provides stable IDs/labels for renamed crossings, `favourites` sets optional starting preferences, `stale_report_minutes` controls the age warning, and `minimum_feed_rows` is a truncation guard, not a fixed coverage count. The parser accepts any additional valid national source row without changing this file. Add an alias for a source rename to preserve its historical identity.
 

@@ -45,3 +45,22 @@ wait-chart svg{display:block;overflow:visible;font:12px system-ui,sans-serif;fil
 .office-jumps{display:flex;flex-wrap:wrap;gap:.6rem 1.1rem}
 .office-list{columns:22rem;column-gap:2.5rem;padding-left:1.3rem}
 .office-list li{break-inside:avoid;padding-bottom:.45rem}
+
+/* Shared road guide typography, including office pages and dated examples. */
+@font-face{font-family:"Barlow Route";font-weight:700;src:url("./fonts/barlow-semi-condensed-latin-700-normal.woff2") format("woff2");font-display:swap}
+@font-face{font-family:"DM Sans";font-weight:400;src:url("./fonts/DMSans_400Regular.woff2") format("woff2");font-display:swap}
+@font-face{font-family:"DM Sans";font-weight:700;src:url("./fonts/DMSans_700Bold.woff2") format("woff2");font-display:swap}
+@font-face{font-family:"Plex";font-weight:400;src:url("./fonts/ibm-plex-mono.woff2") format("woff2");font-display:swap}
+:root{--paper:#f5f5ed;--ink:#123635;--muted:#4a6261;--line:#cbd6ce;--route:#005b47;--dark:#083a34;--amber:#ffc75d;--display:"Barlow Route","Arial Narrow",sans-serif;--mono:Plex,monospace;font-family:"DM Sans",system-ui,sans-serif}
+body>header,.brand,footer{color:var(--route)}
+h1,h2,wait-chart h3{font-family:var(--display);font-weight:700;letter-spacing:-.018em}
+body:not(:has(.hero)) header{padding-block:.9rem;gap:.45rem 1rem;min-height:0;flex-wrap:wrap}
+body:not(:has(.hero)) header nav{flex-wrap:wrap;gap:.5rem 1rem}
+body:not(:has(.hero)) main{padding-block:1.5rem 3rem}
+body:not(:has(.hero)) h1{font-size:clamp(2.25rem,5vw,3.8rem);color:var(--dark)}
+body:not(:has(.hero)) main a{color:var(--route)}
+body:not(:has(.hero)) .day-card{background:white}
+body:not(:has(.hero)) details{background:#fff;padding:.7rem 1rem;border-radius:.55rem;border:1px solid var(--line);margin:.65rem 0}
+body:not(:has(.hero)) summary{cursor:pointer;font-weight:700}
+body:not(:has(.hero)) .day-card details{padding:.5rem}
+@media(max-width:520px){body:not(:has(.hero)) header nav{font-size:.85rem}}

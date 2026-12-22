@@ -23,5 +23,62 @@
   },
   "minimum_feed_rows": 20,
   "stale_report_minutes": 120,
-  "favourites": []
+  "favourites": [],
+  "comparison_groups": [
+    [
+      "peace-arch",
+      "pacific-highway",
+      "aldergrove",
+      "sumas"
+    ],
+    [
+      "rainbow-bridge",
+      "peace-bridge",
+      "queenston-lewiston-bridge"
+    ],
+    [
+      "ambassador-bridge",
+      "windsor-and-detroit-tunnel",
+      "gordie-howe-international-bridge"
+    ],
+    [
+      "st-bernard-de-lacolle",
+      "lacolle-route-221",
+      "hemmingford"
+    ],
+    [
+      "st-stephen",
+      "st-stephen-3rd-bridge"
+    ]
+  ],
+  "offices": {
+    "peace-arch": "405",
+    "pacific-highway": "398",
+    "sumas": "404",
+    "aldergrove": "408",
+    "boundary-bay": "401",
+    "coutts": "646",
+    "north-portal": "604",
+    "emerson": "579",
+    "rainbow-bridge": "1022",
+    "peace-bridge": "1003",
+    "queenston-lewiston-bridge": "1021",
+    "cornwall-traffic-office": "132",
+    "prescott": "185",
+    "thousand-islands-bridge": "223",
+    "sault-ste-marie": "261",
+    "fort-frances-bridge": "301",
+    "blue-water-bridge": "964",
+    "windsor-and-detroit-tunnel": "907",
+    "ambassador-bridge": "961",
+    "gordie-howe-international-bridge": "137068543",
+    "st-armand-philipsburg": "717",
+    "lacolle-route-221": "726",
+    "st-bernard-de-lacolle": "724",
+    "hemmingford": "721",
+    "st-stephen": "123",
+    "st-stephen-3rd-bridge": "1545",
+    "edmundston": "70",
+    "woodstock-road": "93"
+  }
 }

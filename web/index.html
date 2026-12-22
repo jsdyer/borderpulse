@@ -1,13 +1,30 @@
 <!doctype html><html lang="en-CA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="{{DESCRIPTION}}"><title>Canada–U.S. border wait times and crossing patterns · CoolCode</title><link rel="stylesheet" href="./style.css"><link rel="alternate" type="application/rss+xml" href="./feed.xml" title="Snapshot diary"><script type="module" src="./app.mjs"></script><link rel="stylesheet" href="./patterns.css"><link rel="stylesheet" href="./route.css"><script type="module" src="./patterns.mjs"></script><script type="module" src="./standards.mjs"></script>{{VISIT_COUNTER}}<link rel="canonical" href="https://coolcode.ca/borderpulse/">
+<link rel="icon" href="./sign.svg" type="image/svg+xml">
+<link rel="preload" as="font" type="font/woff2" href="./fonts/barlow-semi-condensed-latin-700-normal.woff2" crossorigin>
 </head>
 <body data-tool-id="{{TOOL_ID}}"><a class="skip" href="#quick">Skip to wait reports</a><header><a class="brand" href="https://coolcode.ca/">CoolCode<span>.ca</span></a><nav><a href="./offices/">Office hours</a><a href="#method">Sources &amp; method</a><a href="{{SOURCE_URL}}">Source code</a></nav></header>
-<main><section class="hero">
+<main>
+<section class="hero">
 <div class="guide-sign">
-  <p class="eyebrow">ENTERING CANADA</p>
+  <p class="eyebrow">U.S. → CANADA</p>
   <h1>{{TITLE}}<svg aria-hidden="true" viewBox="0 0 40 40" fill="currentColor"><path d="M16 38V17L4 24V15L20 1L36 15V24L24 17V38Z"/></svg></h1>
 </div>
-<p class="intro">Check the latest reported wait at a crossing or compare two days of past reports.</p>
-<a class="jump" href="#national">Compare all crossings ↓</a></section>
+<p class="intro">Compare Canada-bound waits and see how much time a detour could save.</p>
+<div id="road-tools" hidden>
+ <form id="road-form" role="search" aria-label="Find a Canada-bound crossing">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7.3"/><path d="m16 16 5.5 5.5"/></svg>
+  <input id="road-search" type="text" role="combobox" aria-autocomplete="list" aria-controls="road-list" aria-expanded="false" aria-label="Crossing, town or province code" autocomplete="off" placeholder="Crossing or border town" disabled>
+  <button id="find-port" disabled>Find waits</button>
+  <ul id="road-list" role="listbox" aria-label="Matching crossings" hidden></ul>
+ </form>
+ <nav aria-label="Crossing pairs" id="pairs">
+  <a href="?crossing=peace-arch&amp;versus=pacific-highway#quick">Blaine</a>
+  <a href="?crossing=rainbow-bridge&amp;versus=peace-bridge#quick">Niagara</a>
+  <a href="?crossing=ambassador-bridge&amp;versus=windsor-and-detroit-tunnel#quick">Windsor</a>
+  <a class="jump" href="#national">All crossings ↓</a>
+ </nav>
+</div>
+</section>
 <nav class="bp-tabs" aria-label="Border views">
 <a href="./" id="current-tab" aria-current="page">Wait reports</a>
 <a href="?view=hours" id="hours-tab">Waits by hour</a>
@@ -104,16 +121,47 @@
 </div>
 <div id="wait-view">
 <section id="quick" aria-label="Look up a border wait">
+<div class="dashboard">
+<div class="deck">
+ <h2>Canada-bound waits</h2>
+ <div class="links">
+  <a id="permalink" hidden>Link to this view</a>
+  <button id="copy-link" hidden>Copy link</button>
+ </div>
+</div>
+<input id="manual-url" type="text" aria-label="Select and copy this link" readonly hidden>
 <div class="pickers">
 <label>Province<select id="crossing-province" disabled><option value="">All provinces</option></select></label>
-<label>Crossing<select id="crossing" disabled><option>Loading crossings…</option></select></label>
-<label>Date at crossing<select id="day" disabled><option>Latest report</option></select></label>
+<label><b class="waypoint">A</b> Crossing<select id="crossing" disabled><option>Loading crossings…</option></select></label>
+<label id="versus-label"><b class="waypoint B">B</b> Compare with<select id="versus" disabled><option>Other crossing</option></select></label>
+<label id="day-label">Report date at A<select id="day" disabled><option>Latest report</option></select></label>
 <label id="compare-label" hidden>Compare with<select id="compare"></select></label>
 </div>
-<button type="button" id="swap-days" hidden>Swap dates</button>
+</div>
+<div class="tools">
+  <button type="button" id="swap-routes" hidden>⇄ Swap crossings</button>
+  <button type="button" id="swap-days" hidden>⇄ Swap dates</button>
+  <span id="stamp"></span>
+</div>
 <div id="answer" role="status">Loading the latest Canada Border Services Agency reports…</div>
-<p class="actions"><button id="latest" hidden>Return to latest report</button><button id="past" hidden>See this day’s reports</button><button id="save-crossing" hidden>Save crossing</button><a id="permalink" hidden>Link to this view</a></p>
-<p class="help">“No delay” means 0–5 minutes. Reports exclude approach-road queues and can change before you arrive. Check <a href="https://www.cbsa-asfc.gc.ca/bwt-taf/menu-eng.html">CBSA waits ↗</a> and <a href="./offices/">office hours</a>. For travel into the United States, use <a href="https://bwt.cbp.gov/">U.S. border waits ↗</a>.</p>
+<section id="detour-panel" hidden aria-label="Compare traveller waits with a detour">
+ <div class="estimate">
+  <div class="reading" role="status">
+   <h3>Traveller comparison</h3>
+   <strong id="difference"></strong><small id="sum"></small>
+  </div>
+  <label for="detour">Extra drive to B <span>(min)</span>
+   <input type="number" min="0" max="1440" step="1" value="0" inputmode="numeric" id="detour" autocomplete="off">
+  </label>
+ </div>
+ <details><summary>How this works</summary>
+ <p>Enter the extra driving minutes for route B. If A is farther, swap the crossings first. We compare the reported traveller wait at A with the wait at B plus your extra drive. “No delay” covers 0–5 minutes, so either crossing can have a range. The extra minutes stay in this tab and reset when you switch crossings.</p>
+ <p>We only compare usable waits from the same feed, reported within 15 minutes of one another. We skip old or uncertain reports. Each time is local to the crossing, using CBSA’s time zone label. These estimates exclude approach queues, tolls and changes before arrival. Check lane eligibility and opening hours separately.</p>
+ <p>Find each crossing by name and report time in <a href="./data/current.json">the saved feed</a>. Use <code>lower</code> and <code>upper</code> for the range. The <a href="https://www.cbsa-asfc.gc.ca/bwt-taf/bwt-eng.csv">original CBSA CSV</a> changes with each update.</p>
+ </details>
+</section>
+<p class="actions"><button id="latest" hidden>Return to latest report</button><button id="past" hidden>See this day’s reports</button><button id="save-crossing" hidden>Save crossing</button><a href="#national">National reports ↓</a></p>
+<p class="help">“No delay” means 0–5 minutes. Reports exclude approach queues and can change before you arrive. Check <a href="https://www.cbsa-asfc.gc.ca/bwt-taf/menu-eng.html">CBSA waits ↗</a> and <a href="./offices/">office hours</a>. For travel into the United States, use <a href="https://bwt.cbp.gov/">U.S. border waits ↗</a>.</p>
 </section>
 <section class="try"><h2>Compare two days</h2>
 <div class="examples"><!-- DAY_LINKS --></div><a href="./days/">Read the dated comparisons and sources</a></section>
@@ -123,7 +171,7 @@
 <div class="status"><p id="status" role="status"></p><p id="coverage"></p></div><div class="notice" id="notices"></div>
 <div id="national-slot"></div></details>
 <details id="advanced" class="fold"><summary>Search individual records, charts and CSV downloads</summary>
-<p id="advanced-date"></p><button id="use-crossing">Show my crossing in the detailed records</button>
+<p id="advanced-date"></p><button id="use-crossing" disabled>Show my crossing in the detailed records</button>
 <section class="metrics" id="metrics" aria-label="Historical context"></section>
 <section id="explorer"><div class="section-head"><div><p class="eyebrow">EXPLORE THE EVIDENCE</p><h2 id="explorer-title">Follow the record.</h2></div><button id="export" disabled>Download filtered CSV</button></div>
 <div class="controls"><label>Search the saved records<input id="query" type="search" placeholder="Search names, dates or keywords" autocomplete="off"></label><div id="facets" class="facets"></div><div id="extra-controls" class="facets"></div></div>
