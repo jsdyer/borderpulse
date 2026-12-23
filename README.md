@@ -79,7 +79,7 @@ The official dictionary defines No delay as five minutes or less. Its interval i
 
 Numeric waits can be supplied in minutes or as hours and minutes: `1 hour, 5 minutes` is stored as 65 minutes with the original source wording retained. Unknown formats, invalid minute components and waits longer than 24 hours fail validation.
 
-The current feed is checked every 30 minutes. Unchanged report timestamps are not counted as new observations. Each crossing’s source timestamp and supplied timezone offset remain visible; retrieval time is not report time.
+The current feed is scheduled for a check every 30 minutes. A stalled connection to the small current CSV times out after 15 seconds. The collector can retry after waits of 5, 15, 30 and 60 seconds. Partial HTTP responses and short downloads cannot replace the last good report. The run log shows the failure type and retry timing. Unchanged report timestamps are not counted as new observations. Each crossing’s source timestamp and supplied timezone offset remain visible; retrieval time is not report time.
 
 ## Rechecking saved reports
 
@@ -91,7 +91,7 @@ On 25 November 2026 at 08:00 UTC the feed expanded from four crossings to 29. Th
 
 ## Collection and archive
 
-Schedule: **Every 30 minutes** (`7,37 * * * *`, UTC). GitHub schedules are best effort. Scheduled and manual runs collect, validate, commit dated snapshots and deploy. A first code push also collects if no saved dataset exists. Other code pushes rebuild the saved dataset offline.
+Schedule: **Every 30 minutes** (`7,37 * * * *`, UTC). GitHub schedules are best effort. Scheduled and manual runs collect, validate, commit dated snapshots and deploy. A push collects if no saved dataset exists or the collection inputs listed in the workflow’s **Detect collection changes** step changed. Other pushes rebuild the saved dataset offline.
 
 `data/current.json` contains all latest national crossing reports and metadata. `data/baseline.json` contains the dated historical files; `data/observations.json` accumulates distinct live report timestamps without counting repeated polls as new observations. `archive/YYYY-MM/*.json.gz` retains distinct captured versions; `data/history.json` lists them. Identical data checks update the check time without manufacturing a change. An initial capture is labelled baseline. Archive data is tracked in Git and does not expire with Actions artifacts. The site has snapshot selection, filtering, source detail, CSV export and an RSS change feed.
 

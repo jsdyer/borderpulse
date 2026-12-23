@@ -2,20 +2,35 @@
 from pathlib import Path
 from datetime import datetime,timezone
 import gzip,hashlib,json,time,urllib.request
+from http.client import IncompleteRead
+from urllib.error import HTTPError
 ROOT=Path(__file__).resolve().parents[1]
 def now():return datetime.now(timezone.utc).isoformat(timespec='seconds').replace('+00:00','Z')
 def sha(raw):return hashlib.sha256(raw).hexdigest()
-def fetch(url,limit=80_000_000,data=None,headers=None):
+def fetch(url,limit=80_000_000,data=None,headers=None,*,timeout=90,retry_delays=(1,2)):
     if not url.startswith('https://'):raise ValueError('HTTPS sources required')
-    for attempt in range(3):
+    for attempt in range(len(retry_delays)+1):
         try:
             req=urllib.request.Request(url,data=data,headers={'User-Agent':'CoolCode public data research (+https://coolcode.ca/)',**(headers or {})})
-            with urllib.request.urlopen(req,timeout=90) as r:raw=r.read(limit+1)
-            if len(raw)>limit:raise ValueError('Source exceeds size limit')
+            with urllib.request.urlopen(req,timeout=timeout) as response:
+                if response.status!=200 or response.headers.get('Content-Range'):
+                    raise IncompleteRead(b'')
+                length=response.headers.get('Content-Length')
+                raw=response.read(limit+1)
+                if len(raw)>limit:raise ValueError('Source exceeds size limit')
+                # A bounded read can end early without raising IncompleteRead.
+                if length is not None and int(length)!=len(raw):
+                    raise IncompleteRead(b'')
             return raw
-        except (OSError,TimeoutError):
-            if attempt==2:raise RuntimeError('Public source download failed') from None
-            time.sleep(attempt+1)
+        except (OSError,IncompleteRead) as error:
+            reason=getattr(error,'reason',error)
+            label='HTTP '+str(error.code) if isinstance(error,HTTPError) else type(reason).__name__
+            # Keep request details and response bodies out of public logs.
+            if attempt==len(retry_delays) or (isinstance(error,HTTPError) and error.code<500 and error.code!=408):
+                raise RuntimeError(f'Public source download failed after {attempt+1} attempt(s) ({label})') from None
+            delay=retry_delays[attempt]
+            print(f'Public download interrupted ({label}). Retrying in {delay}s.',flush=True)
+            time.sleep(delay)
 def getjson(url,**kw):return json.loads(fetch(url,**kw))
 def validate(data):
     rows=data.get('records')

@@ -22,7 +22,10 @@ CROSSINGS={'Douglas':'peace-arch','Douglas (Peace Arch)':'peace-arch','Pacific H
 LABELS={'peace-arch':'Peace Arch (Douglas)','pacific-highway':'Pacific Highway','aldergrove':'Aldergrove','sumas':'Sumas (Abbotsford-Huntingdon)'}
 def get(name):
  from common import fetch
- raw=fetch(URLS[name],limit=40_000_000)
+ # The few-kilobyte live file should not tie up the runner for 90 seconds
+ # per stalled connection. Space new requests across a short interruption.
+ options={'timeout':15,'retry_delays':(5,15,30,60)} if name=='current.csv' else {}
+ raw=fetch(URLS[name],limit=40_000_000,**options)
  (ROOT/name).write_bytes(raw)
 def sha(name):return hashlib.sha256((ROOT/name).read_bytes()).hexdigest()
 def clean(s):return ' '.join((s or '').split())
