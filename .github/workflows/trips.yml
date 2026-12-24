@@ -20,6 +20,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           ref: main
+          fetch-depth: 0
       - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
@@ -38,10 +39,22 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          git add -- web
+          git add -- web/trips
           if ! git diff --cached --quiet; then
             git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m "Archive validated data and record check"
-            git push origin HEAD:main
+            # The independent half-hourly wait-time collector can advance main.
+            # Stop on source changes or conflicts. Never force a push.
+            for attempt in 1 2 3; do
+              git fetch --no-tags origin main
+              if ! git diff --quiet HEAD^ FETCH_HEAD -- .github scripts tests trips.json web/trips; then
+                echo "The source or trips archive changed. Rerun against current main."
+                exit 1
+              fi
+              git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' rebase FETCH_HEAD
+              git push origin HEAD:main && break
+              if [ "$attempt" -eq 3 ]; then exit 1; fi
+              sleep 5
+            done
             gh workflow run pages.yml --ref main
           elif [ "$GITHUB_RUN_ATTEMPT" -gt 1 ]; then
             gh workflow run pages.yml --ref main
