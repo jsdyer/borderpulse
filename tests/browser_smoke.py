@@ -224,6 +224,34 @@ with socketserver.TCPServer(('127.0.0.1',0),Handler) as server:
   page.locator('a[href="../79/"]').click()
   assert 'Grand Falls, NB' in page.title()
   assert not errors,errors
+  page.goto(f'http://127.0.0.1:{server.server_address[1]}/')
+  page.click('#trips-tab')
+  page.wait_for_selector('#app:not([hidden])')
+  # Pin the historical reference to the first edition. A later revision may differ.
+  first=page.locator('#edition option').last.get_attribute('value')
+  if page.input_value('#edition')!=first:
+   page.select_option('#edition',first)
+   page.wait_for_function("sha=>location.hash.includes(sha)",arg=first)
+  page.select_option('#end','2026-10')
+  page.select_option('#base','2024')
+  assert page.inner_text('#total').startswith('2,448,384')
+  assert '-22.8%' in page.inner_text('#change')
+  assert '7 months' in page.inner_text('#streak')
+  page.select_option('#region','Ontario')
+  page.select_option('#mode','Automobile')
+  page.click('#more')
+  assert page.locator('#bars button').count()>=50
+  with page.expect_download() as result:page.click('#csv')
+  assert 'Ontario' in result.value.path().read_text()
+  page.reload()
+  page.wait_for_selector('#app:not([hidden])')
+  assert page.input_value('#region')=='Ontario'
+  for width in [320,390,1260]:
+   page.set_viewport_size({'width':width,'height':950})
+   assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+1'),width
+   (ROOT/'browser-checks').mkdir(exist_ok=True)
+   page.screenshot(path=str(ROOT/'browser-checks'/f'trips-{width}.png'))
+  assert not errors,errors
   browser.close()
  server.shutdown()
 print('Desktop/mobile flows and CSV passed')

@@ -154,3 +154,5 @@
  #std-list .std-columns{grid-template-columns:minmax(0,1fr) 4.3rem 4.5rem;gap:.2rem;font-size:.85rem;padding:.5rem .3rem}
  .std-cell{font-size:.81rem}
 }
+
+@media(max-width:48rem){.bp-tabs #trips-tab{grid-column:1/-1}}

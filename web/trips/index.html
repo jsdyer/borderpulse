@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en-CA"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Compare Canadian residents’ U.S. return trips month by month, including same-day and overnight travel. Select the province of entry, air, land, automobile or water.">
+<title>Canadian residents returning from the U.S. by month and mode · Border Pulse</title>
+<link rel="icon" href="../sign.svg" type="image/svg+xml">
+<link rel="canonical" href="https://coolcode.ca/borderpulse/trips/">
+<link rel="stylesheet" href="./trips.css">
+<script type="module" src="./app.mjs"></script>{{VISIT_COUNTER}}
+</head>
+<body data-tool-id="{{TOOL_ID}}">
+<a class="skip" href="#main">Skip to comparison</a>
+<header><a href="../">← Border Pulse</a><nav><a href="#archive">Archive</a><a href="#notes">Sources</a></nav></header>
+<main id="main">
+<section class="hero">
+<div><p class="eyebrow">United States → Canada &nbsp; / &nbsp; Monthly returns</p>
+<h1>U.S. return trips</h1>
+<p class="intro">How often are Canadian residents coming back from the United States? Compare the same month across years.</p>
+<p data-coolcode-commitments>No CoolCode account · No ads · <a href="/about/#our-commitments">How CoolCode works</a></p>
+</div>
+<svg viewBox="0 0 228 128" fill="none" aria-hidden="true">
+<rect width="228" height="128" rx="10" fill="#175e55"/><rect x="6" y="6" width="216" height="116" rx="7" stroke="white" stroke-width="2"/>
+<path d="M37 75V63L46 57L54 40Q56 36 60 36H96Q100 36 102 40L110 57L119 63V87H109V94H99V87H57V94H47V87H37Z" fill="white"/>
+<path d="M56 57L62 43H94L100 57Z" fill="#175e55"/><g fill="#175e55"><circle cx="52" cy="71" r="6"/><circle cx="104" cy="71" r="6"/></g>
+<path d="M135 58H177L158 39L167 30L203 65L167 100L158 91L177 72H135Z" fill="#ffce76"/></svg>
+</section>
+<p id="status" role="status">Opening Statistics Canada’s monthly counts…</p>
+<noscript>Enable JavaScript to compare months or open the source table below.</noscript>
+<div id="app" hidden>
+<div class="controls">
+<label>Province or territory of entry<select id="region"></select></label>
+<label>Mode<select id="mode"></select></label>
+<label>Return month<select id="end"></select></label>
+<label>Compare with<select id="base"></select></label>
+</div>
+<div class="row tools"><div id="shortcuts" class="choices"></div>
+<div class="inline"><button id="share">Copy link</button><button id="csv" class="primary">Export CSV ↓</button></div></div>
+<section class="sign" aria-live="polite">
+<div><p id="subject" class="eyebrow"></p><h2 id="total"></h2><p id="change"></p><p id="streak"></p></div>
+<div id="references"></div>
+</section>
+<p id="scope" class="hint"></p>
+<section class="box">
+<div class="row"><h2>Same month over time</h2><label>Trip length<select id="type"></select></label></div>
+<p id="caption" class="hint"></p>
+<div id="bars" role="group" aria-labelledby="caption"></div>
+<button id="more">Show full history</button>
+</section>
+<section class="box">
+<h2>Day trips and overnight stays</h2>
+<div class="wrap" tabindex="0" role="region" aria-label="Trip lengths">
+<table><thead id="splitHead"></thead><tbody id="split"></tbody></table></div>
+<p class="hint">The table reports each duration separately. We keep the published total. A dash means no count is available. The comparison percentage needs a non-zero baseline.</p>
+</section>
+<section class="box"><h2>Where did travellers enter Canada?</h2><p class="hint" id="places"></p>
+<div id="ranking"></div>
+</section></div>
+<section id="archive">
+<div class="row"><h2>Saved editions</h2><label>Collection time<select id="edition"></select></label>
+<div class="inline"><a id="raw">Edition JSON</a><a href="./status.json">Archive index</a></div></div>
+<p class="hint" id="revision"></p>
+<p class="hint">Last successful check <span id="checked"></span> UTC. Each edition preserves a complete monthly series as published on its collection date.</p></section>
+<section id="notes"><h2>Sources &amp; definitions</h2>
+<p>Adapted from <a href="https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=2410005301">Statistics Canada table 24-10-0053-01</a> under the <a href="https://www.statcan.gc.ca/en/reference/licence">Statistics Canada Open Licence</a>. Statistics Canada does not endorse this analysis. We use the full monthly table, without seasonal adjustment. Preliminary indicators, border wait reports and U.S. entry counts are separate series.</p>
+<p>These are trips by Canadian residents returning from the United States. One person can make several trips. The place of entry tells us where travellers crossed into Canada. Their home province and reasons for travel are unknown. Automobile is part of land travel, so adding it to land would double count.</p>
+<p>Methodology has changed. Since January 2022 all ferry travellers count as water entries. Most were previously counted under land. Vehicle classifications and traveller definitions also changed. See the <a href="https://www23.statcan.gc.ca/imdb/p2SV.pl?Function=getSurvey&amp;SDDS=5005">Frontier Counts methodology</a> before comparing long periods.</p>
+<p>Selections stay in this browser and appear in a copied link. Opening a source visits its publisher.</p>
+</section>
+</main>
+<footer><a href="../?view=traffic">Traffic by direction</a><a href="https://coolcode.ca/">CoolCode.ca</a>{{ISSUE_LINK}}</footer></body></html>

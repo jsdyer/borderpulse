@@ -1,0 +1,5 @@
+{
+  "source":"https://www150.statcan.gc.ca/n1/tbl/csv/24100053-eng.zip",
+  "geographies":["Canada","Alberta","British Columbia","Manitoba","New Brunswick","Newfoundland and Labrador","Northwest Territories","Nova Scotia","Nunavut","Ontario","Prince Edward Island","Quebec","Saskatchewan","Yukon"],
+  "baselines":[2019,2024]
+}

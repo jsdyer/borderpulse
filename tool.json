@@ -1,7 +1,7 @@
 {
   "id": "borderpulse",
   "title": "Border Pulse",
-  "description": "Check Canada-bound waits, compare local hours and seasons, and explore monthly traffic into Canada and the U.S.",
+  "description": "Check Canada-bound waits and historical crossing patterns. Compare Canadian residents’ return trips from the U.S. by month and mode.",
   "category": "places",
   "tags": [
     "border",
@@ -18,7 +18,13 @@
     "CBSA service standards",
     "historical Canadian border waits",
     "Peace Arch",
-    "border office hours"
+    "border office hours",
+    "U.S. travel",
+    "Canadian return trips",
+    "boycott",
+    "Statistics Canada",
+    "same-day",
+    "overnight travel"
   ],
   "icon": "history",
   "url": "/borderpulse/",
@@ -31,8 +37,8 @@
   },
   "data_info": {
     "mode": "snapshot",
-    "detail": "CBSA publishes Canada-bound waits and office services. Separate archives cover hourly waits in 2010–2019 and separately in Q1 2020, monthly service-standard percentages in 2019–2025, Canadian land entries in 2018–2025 and U.S. inbound counts in 1996–2026.",
-    "cadence": "Border waits every 30 minutes. Historical pattern files use fixed editions. CBSA office directory refreshed manually.",
+    "detail": "CBSA publishes Canada-bound waits and office services. Separate archives cover hourly waits in 2010–2019 and separately in Q1 2020, monthly service-standard percentages in 2019–2025, Canadian land entries in 2018–2025 and U.S. inbound counts in 1996–2026. Statistics Canada separately reports Canadian residents’ monthly U.S. return trips.",
+    "cadence": "Border waits every 30 minutes. Historical pattern files use fixed editions. CBSA office directory refreshed manually. Canadian return trips checked monthly.",
     "probes": [
       {
         "url": "https://coolcode.ca/borderpulse/data/current.json",
@@ -47,6 +53,19 @@
           ],
           "unit": "crossings",
           "measure": "length"
+        }
+      },
+      {
+        "label": "U.S. return trips checked",
+        "url": "https://coolcode.ca/borderpulse/trips/status.json",
+        "path": [
+          "checked_at"
+        ],
+        "count_at": {
+          "path": [
+            "series"
+          ],
+          "unit": "travel series"
         }
       }
     ]

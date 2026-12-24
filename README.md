@@ -6,7 +6,16 @@ Open https://coolcode.ca/borderpulse/
 
 <!-- coolcode:guide -->
 Open Service standards to compare August at Douglas (Peace Arch) across years. The percentages describe time meeting a standard. Use Waits by hour for historical delays in minutes, Wait reports for recent conditions and the office directory for schedules.
+In U.S. return trips, choose a month and compare Ontario or another entry region with 2019, 2024 and the prior year. Check the same-day and overnight rows separately. Each return is counted, even if one person crosses several times.
 <!-- /coolcode:guide -->
+
+## U.S. return trips
+
+[Open the monthly comparison](https://coolcode.ca/borderpulse/trips/). The default view shows all Canadian residents’ trips returning from the United States in the latest month. It uses the unadjusted monthly [Statistics Canada table 24-10-0053-01](https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=2410005301), independently of the wait feed, older land counts and preliminary estimates. The geography is where the traveller entered Canada. Home province, unique people and reasons for travel cannot be inferred.
+
+Compare the selected month with the same calendar month in a chosen earlier year. The percentage divides the difference by the earlier count. A missing value stays missing and a zero baseline has no percentage. The streak counts consecutive monthly increases or decreases from each month’s own prior-year count, stopping at a gap or a tie. October 2026 counted 2,448,384 trips, up 4.8% from October 2025 and down 22.8% from October 2024.
+
+All modes, air, land, automobile and water are separate selections. Automobile is part of land. January 2022 changes moved all ferries to water and changed vehicle classifications. The page keeps the published trip total, same-day count and overnight count independently. The CSV includes all months for the selected entry region and mode. Selections appear in the URL fragment. Opening a source link visits Statistics Canada. Data adapted under the [Statistics Canada Open Licence](https://www.statcan.gc.ca/en/reference/licence) without endorsement.
 
 ## Compare two crossings
 
@@ -42,6 +51,10 @@ The historical tabs read fixed files independently of the 30-minute collector. T
 Selections are stored in the browser address for sharing. Opening a link sends public identifiers to the site. The browser fetches only the chosen historical files from CoolCode.
 
 ## Expand or customize
+
+To change return-trip comparison years, add a year such as `2023` to `baselines` in `trips.json`. The interface also accepts any prior year within the published series. Keep the list of geographies aligned with the national and provincial or territorial rows. Review the extraction rules if the table schema changes. From the repository root run `python3 scripts/refresh_trips.py` with Python 3.11+ and curl. The collector downloads the full ZIP, about 431 MiB, then streams the 8+ GB CSV without extracting it to disk.
+
+Check `web/trips/status.json`, run the standard checks and commit the configuration, index and all changed files under `web/trips/archive/` together. Merge to main for the existing Pages deployment. A changed normalized release is kept by content hash alongside earlier editions. Unchanged data only advance the successful check date. Schema, coverage or date failures leave the last good release in place. Earlier dates in the first edition reflect the figures available at first capture, including revisions published before this archive began.
 
 In [web/settings.json](web/settings.json), each list in `comparison_groups` is a set of example crossings. The first available alternative to A becomes B. Every reporting crossing remains selectable, including those outside the examples. `offices` pairs reviewed crossing IDs with the office numbers in [data/offices.json](data/offices.json). For an ambiguous site, leave the key out to link the searchable directory. Run the model tests and browser checks below after changing either list. A push changing that settings file or the browser smoke test also runs the ordinary source collector.
 

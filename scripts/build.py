@@ -103,6 +103,12 @@ def build(root=ROOT):
         if re.search(r"\{\{[A-Z_]+\}\}", page):
             raise ValueError("Unresolved template placeholder in web/index.html")
         index.write_text(page, encoding="utf-8")
+        trips = stage / "trips/index.html"
+        if trips.exists():
+            html = trips.read_text()
+            for placeholder, markup in reporting.items():
+                html = html.replace(placeholder, markup if on_coolcode else "")
+            trips.write_text(html.replace("{{TOOL_ID}}",slug))
         (stage / ".nojekyll").touch()
         from build_data import assemble
         assemble(root, stage)
