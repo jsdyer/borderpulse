@@ -17,7 +17,7 @@ function compare(example){
  const input=example.querySelector('.rp-drive input');
  const result=detour(Number(row.dataset.left),Number(row.dataset.right),input.valueAsNumber,via.textContent,other.textContent);
  example.querySelector('.rp-plan h2').textContent=result.verdict;
- example.querySelector('.rp-plan p').textContent=result.equation.replaceAll(' min','\u00a0min');
+ example.querySelector('.rp-plan p').textContent=result.equation.replace(/(\d) min\b/g,'$1\u00a0min');
 }
 
 // The build renders the diagram from matched reports, independent of live requests.
