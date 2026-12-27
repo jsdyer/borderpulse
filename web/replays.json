@@ -1,0 +1,18 @@
+[
+  {
+    "id": "blaine",
+    "label": "Blaine to Surrey",
+    "crossings": ["peace-arch", "pacific-highway"],
+    "day": "2026-12-18",
+    "times": ["19:40", "20:00", "20:40"],
+    "selected": "20:00"
+  },
+  {
+    "id": "niagara",
+    "label": "Niagara region",
+    "crossings": ["rainbow-bridge", "peace-bridge"],
+    "day": "2026-12-24",
+    "times": ["18:00", "21:00", "21:40"],
+    "selected": "21:00"
+  }
+]

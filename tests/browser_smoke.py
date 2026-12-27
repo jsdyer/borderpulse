@@ -13,11 +13,37 @@ with socketserver.TCPServer(('127.0.0.1',0),Handler) as server:
   assert page.locator('#national-current .crossing-card').count() >= 20
   assert not page.locator('#national-current').is_visible()
   assert not page.locator('#rows').is_visible()
+  # The chart ships in the initial HTML. Select either side of the reversal.
+  chart=page.locator('#replay')
+  assert '40 min longer to 45 min shorter' in chart.inner_text()
+  assert '20:00, Peace Arch 15 min, Pacific Highway 60 min' in chart.locator('[aria-pressed=true]:visible').get_attribute('aria-label')
+  chart.locator('.rp-row:visible').first.press('Enter')
+  assert 'Pacific Highway was 40 min shorter' in chart.inner_text()
+  assert 'replay=blaine&at=1940#replay' in page.url
+  page.reload()
+  page.wait_for_selector('#road-search:enabled')
+  assert 'Pacific Highway was 40 min shorter' in chart.inner_text()
+  page.select_option('#rp-place','niagara')
+  assert '12 min longer to 36 min shorter' in chart.inner_text()
+  assert 'replay=niagara&at=2100#replay' in chart.locator('.rp-share:visible').get_attribute('href')
+  for w in [320,375,673,768,1000,1280]:
+   page.set_viewport_size({'width':w,'height':812})
+   assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+1'),w
+  chart.locator('.rp-row:visible').last.click()
+  assert 'Both crossings reported 4 min' in chart.inner_text()
+  chart.locator('summary:visible').click()
+  assert chart.locator('li a:visible').count()==3
+  chart.locator('a:visible',has_text='Rainbow Bridge').click()
+  page.locator('.day-card').first.wait_for()
+  assert 'crossing=rainbow-bridge&day=2026-12-24' in page.url
+  assert page.input_value('#crossing')=='rainbow-bridge' and page.input_value('#day')=='2026-12-24'
+  page.select_option('#rp-place','niagara')
   page.fill('#road-search','Blaine')
   assert page.locator('#road-list [data-id=peace-arch]').count()==1
   page.press('#road-search','ArrowDown')
   page.press('#road-search','Enter')
   assert page.locator('#road-list').is_hidden()
+  assert 'replay=' not in page.url
   page.select_option('#crossing','peace-arch')
   page.select_option('#versus','pacific-highway')
   assert page.locator('.port-card').count()==2
@@ -105,7 +131,7 @@ with socketserver.TCPServer(('127.0.0.1',0),Handler) as server:
   page.set_viewport_size({'width':1240,'height':980})
   page.locator('#hours-tab').click()
   page.locator('#bp-plot button').first.wait_for(timeout=60000)
-  assert not page.locator('#quick').is_visible()
+  assert not page.locator('#quick').is_visible() and chart.is_hidden()
   assert page.locator('#bp-place option').count()==29
   assert page.locator('#bp-plot button').count()==24
   assert '30 min' in page.locator('#bp-readout').inner_text()
@@ -186,7 +212,7 @@ with socketserver.TCPServer(('127.0.0.1',0),Handler) as server:
   assert not page.locator('#bp-bm option[value="4"]').evaluate('o=>o.disabled')
   page.locator('#standards-tab').click()
   page.locator('#std-grid button').first.wait_for()
-  assert not page.locator('#quick').is_visible() and not page.locator('#bp-results').is_visible()
+  assert not page.locator('#quick').is_visible() and chart.is_hidden() and not page.locator('#bp-results').is_visible()
   assert page.locator('#std-grid button').count()==79
   assert page.locator('#std-list button').count()==26
   assert '86.83%' in page.inner_text('#std-answer') and '+1.08' in page.inner_text('#std-answer')

@@ -1,4 +1,4 @@
-<!doctype html><html lang="en-CA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="{{DESCRIPTION}}"><title>Canada–U.S. border wait times and crossing patterns · CoolCode</title><link rel="stylesheet" href="./style.css"><link rel="alternate" type="application/rss+xml" href="./feed.xml" title="Snapshot diary"><script type="module" src="./app.mjs"></script><link rel="stylesheet" href="./patterns.css"><link rel="stylesheet" href="./route.css"><script type="module" src="./patterns.mjs"></script><script type="module" src="./standards.mjs"></script>{{VISIT_COUNTER}}<link rel="canonical" href="https://coolcode.ca/borderpulse/">
+<!doctype html><html lang="en-CA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="{{DESCRIPTION}}"><title>Canada–U.S. border wait times and crossing patterns · CoolCode</title><link rel="stylesheet" href="./style.css"><link rel="alternate" type="application/rss+xml" href="./feed.xml" title="Snapshot diary"><script type="module" src="./app.mjs"></script><link rel="stylesheet" href="./patterns.css"><link rel="stylesheet" href="./route.css"><link rel="stylesheet" href="./replay.css"><script type="module" src="./patterns.mjs"></script><script type="module" src="./standards.mjs"></script>{{VISIT_COUNTER}}<link rel="canonical" href="https://coolcode.ca/borderpulse/">
 <link rel="icon" href="./sign.svg" type="image/svg+xml">
 <link rel="preload" as="font" type="font/woff2" href="./fonts/barlow-semi-condensed-latin-700-normal.woff2" crossorigin>
 </head>
@@ -9,11 +9,11 @@
   <p class="eyebrow">U.S. → CANADA</p>
   <h1>{{TITLE}}<svg aria-hidden="true" viewBox="0 0 40 40" fill="currentColor"><path d="M16 38V17L4 24V15L20 1L36 15V24L24 17V38Z"/></svg></h1>
 </div>
-<p class="intro">Compare Canada-bound waits and see how much time a detour could save.</p>
-<div id="road-tools" hidden>
+<p class="intro">Check the latest waits into Canada.</p>
+<div id="road-tools">
  <form id="road-form" role="search" aria-label="Find a Canada-bound crossing">
   <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7.3"/><path d="m16 16 5.5 5.5"/></svg>
-  <input id="road-search" type="text" role="combobox" aria-autocomplete="list" aria-controls="road-list" aria-expanded="false" aria-label="Crossing, town or province code" autocomplete="off" placeholder="Crossing or border town" disabled>
+  <input id="road-search" type="text" role="combobox" aria-autocomplete="list" aria-controls="road-list" aria-expanded="false" aria-label="Crossing, town or province code" autocomplete="off" placeholder="Crossing or town" disabled>
   <button id="find-port" disabled>Find waits</button>
   <ul id="road-list" role="listbox" aria-label="Matching crossings" hidden></ul>
  </form>
@@ -24,6 +24,7 @@
   <a class="jump" href="#national">All crossings ↓</a>
  </nav>
 </div>
+<!-- REPLAYS -->
 </section>
 <nav class="bp-tabs" aria-label="Border views">
 <a href="./" id="current-tab" aria-current="page">Wait reports</a>

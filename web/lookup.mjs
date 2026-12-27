@@ -122,6 +122,8 @@ export function startLookup(data,settings,favourites,toggle,pending){
    answer.append(chartFor([d,compare.value].filter(Boolean).map(date=>({day:date,rows:days.get(date)})),names.get(selected)),grid,el('p','The median is the middle reported wait. A range preserves “No delay” as 0–5 minutes. Closed, missing and conflicting reports are excluded. Gaps and partial days can affect comparisons. These are samples, not forecasts.','help'));
   }
   const url=new URL(location.href);
+  url.searchParams.delete('replay');
+  url.searchParams.delete('at');
   url.searchParams.set('crossing',selected);
   for(const [name,value] of [['day',d],['compare',compare.value]])value?url.searchParams.set(name,value):url.searchParams.delete(name);
   if(!d)url.searchParams.set('versus',versus.value||'off');

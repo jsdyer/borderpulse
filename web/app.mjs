@@ -1,3 +1,4 @@
+import {enableReplay} from './replay.mjs';
 import {startLookup} from './lookup.mjs';
 import config from './config.mjs';
 import {asOf,filterRows,counts,csv,textValue,format} from './shared.mjs';
@@ -10,8 +11,10 @@ const tab=new URLSearchParams(location.search).get('view');
 const notes=$('site-notes');
 if(tab==='standards')$('std-method').before(notes);
 else if(tab==='hours'||tab==='traffic')$('bp-method').before(notes);
-else { $('quick').after(notes); $('road-tools').hidden=false; }
+else $('quick').after(notes);
 const showsReports=!['hours','traffic','standards'].includes(tab);
+if(showsReports)enableReplay();
+else $('road-tools').hidden=$('replay').hidden=true;
 const settings=showsReports?await loadJSON('./settings.json').catch(()=>null):null;
 let favourites=[];try{favourites=JSON.parse(localStorage.getItem('coolcode:borderpulse:favourites')||'null')||settings?.favourites||[];if(!Array.isArray(favourites))favourites=[];}catch{}
 const overview=el('section',undefined,'panel');overview.id='national-current';$('national-slot').append(overview);

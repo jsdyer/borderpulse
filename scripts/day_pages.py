@@ -1,5 +1,6 @@
 """Build dated comparisons from retained observations, never from the latest wait."""
 from datetime import date
+from replays import publish_replays
 from html import escape
 import json
 from statistics import median
@@ -29,6 +30,7 @@ def summarize(rows):
 
 def publish_days(stage):
     observations = json.loads((stage / "data/observations.json").read_text())
+    publish_replays(stage, observations)
     namespace = "http://www.sitemaps.org/schemas/sitemap/0.9"
     ET.register_namespace("", namespace)
     sitemap = ET.parse(stage / "sitemap.xml")
