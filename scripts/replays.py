@@ -4,6 +4,8 @@ from html import escape
 import json
 import re
 
+DEFAULT_DRIVE = 10
+
 
 def comparison(spec, records, files):
     """Keep only exact waits paired by report time, zone and archive capture."""
@@ -72,9 +74,15 @@ def render_example(spec, records, files, first):
         if active:
             selected = escape(pair["summary"])
             share = f"?replay={key}&amp;at={at}#replay"
+            total = a + DEFAULT_DRIVE
+            delta = b - total
+            verdict = (f'{abs(delta)} min {"faster" if delta > 0 else "slower"} via {escape(names[0])}'
+                       if delta else "Same time either way")
+            equation = (f'{a} min wait + {DEFAULT_DRIVE} min drive = {total} min '
+                        f'vs {b} min at {escape(names[1])}.')
         labels = [f"{escape(name)} {value} min" for name, value in zip(pair["names"], pair["values"])]
         rows.append(f'''<button type="button" class="rp-row" data-at="{at}" data-summary="{escape(pair["summary"])}"
- aria-label="{clock}, {labels[0]}, {labels[1]}" aria-pressed="{str(active).lower()}">
+ data-left="{a}" data-right="{b}" aria-label="{clock}, {labels[0]}, {labels[1]}" aria-pressed="{str(active).lower()}">
  <span>{a}</span><i style="--length:{100*a/limit:.4f}%"></i>
  <b>{clock}</b>
  <i style="--length:{100*b/limit:.4f}%"></i><span>{b}</span>
@@ -85,13 +93,20 @@ def render_example(spec, records, files, first):
         for crossing, name in zip(spec["crossings"], pairs[0]["sources"])
     )
     return f'''<div class="rp-example" style="--digits:{max(2,len(str(limit)))}ch" data-replay="{key}" data-start="{spec["selected"].replace(":", "")}"{"" if first else " hidden"}>
-<p class="rp-date">{day.strftime("%b")} {day.day}, {day.year} · {escape(zone)} · Traveller waits in minutes</p>
+<p class="rp-date">{day.strftime("%b")} {day.day}, {day.year} · <span>{spec["selected"]}</span> {escape(zone)} · Traveller waits (min)</p>
+<div class="rp-plan" role="status" aria-atomic="true">
+<h2>{verdict}</h2>
+<p>{equation.replace(" min", "&nbsp;min")}</p>
+</div>
+<label class="rp-drive"><span>Extra drive to {escape(names[0])}</span>
+<input type="number" value="{DEFAULT_DRIVE}" min="0" max="1440" step="1" inputmode="numeric" autocomplete="off"> min</label>
 <div class="rp-head"><span>{escape(names[0])}</span><b>Pick a time</b><span>{escape(names[1])}</span></div>
 <div role="group" aria-label="Choose a local report time">{''.join(rows)}</div>
-<p class="rp-result" role="status">{selected}</p>
+<p class="rp-result">{selected}</p>
 <div class="rp-links">
 <details><summary>Check the reports</summary>
-<p>Entering Canada. Select a time to compare the two reported waits. Subtract the shorter wait from the longer one. A switch compares the selected row with the row above it. These estimates exclude the drive and approach queues. Only selected reports are shown.</p>
+<p>What if the drive to {escape(names[0])} took longer? Add your extra minutes to its reported wait and compare with {escape(names[1])} at the same time. The drive is an example and stays in this tab. Shared links use {DEFAULT_DRIVE} minutes.</p>
+<p>Bars show only reported traveller waits entering Canada. They exclude driving and approach queues. A switch compares the selected row with the row above it. These selected reports cannot predict what the line will be like when you arrive.</p>
 <p>Find {evidence} on {day} at the printed local times ({escape(zone)}). Each saved national capture lists the two offices under <code>source_name</code>. Compare traveller <code>raw</code> values in that order. Convert hours to minutes.</p>
 <ul>{''.join(proof)}</ul>
 <p><a href="./data/observations.json">Saved reports</a> · <a href="https://www.cbsa-asfc.gc.ca/bwt-taf/bwt-eng.csv">CBSA rolling CSV</a> (changes throughout the day). Contains information licensed under the <a href="https://open.canada.ca/en/open-government-licence-canada">Open Government Licence – Canada</a>.</p>
@@ -110,9 +125,8 @@ def render_replays(specs, observations, history):
         raise ValueError("Expected unique replay identifiers")
     options = "".join(f'<option value="{spec["id"]}">{escape(spec["label"])}</option>' for spec in specs)
     examples = "".join(render_example(spec, records, files, i == 0) for i, spec in enumerate(specs))
-    return f'''<section id="replay" aria-labelledby="rp-title">
+    return f'''<section id="replay" aria-label="Compare a detour with archived traveller waits">
 <div class="rp-controls"><span>CBSA ARCHIVE</span><select aria-label="Choose a crossing pair from the archive" id="rp-place">{options}</select></div>
-<h2 id="rp-title">Which line was shorter?</h2>
 {examples}
 </section>'''
 

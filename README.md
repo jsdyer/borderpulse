@@ -5,7 +5,7 @@ Check Canada-bound waits, compare local hours and seasons, and explore monthly t
 Open https://coolcode.ca/borderpulse/
 
 <!-- coolcode:guide -->
-Pick a time in the opening chart. On December 18, 2026, Peace Arch went from a 40-minute longer reported traveller wait than Pacific Highway at 19:40 to a 45-minute shorter wait at 20:00. Try the Niagara region on Christmas Eve. Use Find waits for the latest reports.
+Try a 10-minute detour to Peace Arch. At 20:00 on December 18, 2026, adding the drive to the reported 15-minute wait still beats Pacific Highway’s 60 minutes by 35 minutes. Pick 19:40 to see the opposite result, or change the drive time. Use Find waits for recent reports.
 Open Service standards to compare August at Douglas (Peace Arch) across years. The percentages describe time meeting a standard. Use Waits by hour for historical delays in minutes, Wait reports for recent conditions and the office directory for schedules.
 In U.S. return trips, choose a month and compare Ontario or another entry region with 2019, 2024 and the prior year. Check the same-day and overnight rows separately. Each return is counted, even if one person crosses several times.
 <!-- /coolcode:guide -->
@@ -18,9 +18,11 @@ Compare the selected month with the same calendar month in a chosen earlier year
 
 All modes, air, land, automobile and water are separate selections. Automobile is part of land. January 2022 changes moved all ferries to water and changed vehicle classifications. The page keeps the published trip total, same-day count and overnight count independently. The CSV includes all months for the selected entry region and mode. Selections appear in the URL fragment. Opening a source link visits Statistics Canada. Data adapted under the [Statistics Canada Open Licence](https://www.statcan.gc.ca/en/reference/licence) without endorsement.
 
-## Which line was shorter?
+## Was the detour worth it?
 
-The first chart compares selected Canada-bound traveller wait estimates at matching local report times, even while the latest feed loads. Each bar starts at zero beside the time. Both sides share one scale in minutes for the selected pair. Select a time to see the difference. When the shorter wait changes sides, the caption compares that row with the row above. Gaps between reports can vary. These examples do not predict present waits or include driving time.
+The opening comparison asks what would happen if the crossing on the left took an extra 10 minutes to reach. Adjust **Extra drive** to try a different assumption. Subtract the left wait and extra driving minutes from the right wait. A positive answer favours the left crossing. The drive is hypothetical. It stays local to each pair, carries across report times and returns to 10 minutes on a fresh visit. Links share only the crossing pair and report time.
+
+The bars compare selected Canada-bound traveller wait estimates at matching local report times, even while the latest feed loads. Each bar starts at zero beside the time. Both sides share one scale in minutes for the selected pair. The bars and caption exclude driving time. When the shorter wait changes sides, the caption compares that row with the row above. Gaps between reports can vary. The line may change during the drive. Use Find waits for recent conditions.
 
 - [Blaine to Surrey, December 18, 2026](https://coolcode.ca/borderpulse/?replay=blaine&at=2000#replay). At 19:40, Douglas (Peace Arch) minus Pacific Highway was 50 − 10 = +40 minutes. At 20:00 it was 15 − 60 = −45 minutes. At 20:40 the difference changed sign again. CBSA printed PDT for these rows.
 - [Niagara region, December 24, 2026](https://coolcode.ca/borderpulse/?replay=niagara&at=2100#replay). At 18:00 EST, Rainbow Bridge reported 14 minutes and Peace Bridge 2 minutes. At 21:00 the waits were 1 and 37 minutes. At 21:40 both reported 4 minutes.

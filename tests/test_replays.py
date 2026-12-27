@@ -21,6 +21,9 @@ class ReplayTests(unittest.TestCase):
         self.assertIn("In 3 hours, the wait at Rainbow Bridge went from 12 min longer to 36 min shorter.", chart)
         self.assertIn("Both crossings reported 4 min.", chart)
         self.assertIn("20:00, Peace Arch 15 min, Pacific Highway 60 min", chart)
+        self.assertIn("35 min faster via Peace Arch", chart)
+        self.assertIn("15 min wait + 10 min drive = 25 min vs 60 min at Pacific Highway.", chart.replace("&nbsp;", " "))
+        self.assertIn("26 min faster via Rainbow Bridge", chart)
         self.assertIn("20261219T032401Z-", chart)
         self.assertIn("day=2026-12-24#quick", chart)
 
@@ -30,6 +33,13 @@ class ReplayTests(unittest.TestCase):
         self.assertIn("&lt;another&gt;", chart)
         self.assertIn("19:00, Peace Arch 5 min, Pacific Highway 10 min", chart)
         self.assertIn("replay=another&amp;at=2000", chart)
+
+    def test_static_verdict_uses_the_selected_report(self):
+        spec = dict(self.specs[0], selected="19:40")
+        chart = render_replays([spec], self.rows, self.history)
+        self.assertIn("50 min slower via Peace Arch", chart)
+        self.assertIn("50 min wait + 10 min drive = 60 min vs 10 min at Pacific Highway.", chart.replace("&nbsp;", " "))
+        self.assertNotIn("35 min faster", chart)
 
     def test_never_compare_missing_ambiguous_or_unequal_times(self):
         rows = [row for row in self.rows if row["local_time"].startswith("2026-12-18")]

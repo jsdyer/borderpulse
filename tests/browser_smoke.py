@@ -15,21 +15,37 @@ with socketserver.TCPServer(('127.0.0.1',0),Handler) as server:
   assert not page.locator('#rows').is_visible()
   # The chart ships in the initial HTML. Select either side of the reversal.
   chart=page.locator('#replay')
+  plan=chart.locator('.rp-plan:visible')
+  drive=chart.locator('.rp-drive input:visible')
+  assert '35 min faster via Peace Arch' in plan.inner_text()
+  assert '15 min wait + 10 min drive = 25 min vs 60 min at Pacific Highway.' in plan.inner_text().replace('\xa0',' ')
+  start_url=page.url
+  drive.fill('45')
+  assert 'Same time either way' in plan.inner_text()
+  drive.fill('')
+  assert 'Enter whole minutes' in plan.inner_text() and 'Highway' not in plan.inner_text()
+  drive.fill('47')
+  assert '2 min slower via Peace Arch' in plan.inner_text() and page.url==start_url
   assert '40 min longer to 45 min shorter' in chart.inner_text()
   assert '20:00, Peace Arch 15 min, Pacific Highway 60 min' in chart.locator('[aria-pressed=true]:visible').get_attribute('aria-label')
   chart.locator('.rp-row:visible').first.press('Enter')
+  assert '87 min slower via Peace Arch' in plan.inner_text()
+  assert '19:40 PDT' in chart.inner_text()
   assert 'Pacific Highway was 40 min shorter' in chart.inner_text()
   assert 'replay=blaine&at=1940#replay' in page.url
   page.reload()
   page.wait_for_selector('#road-search:enabled')
+  assert '50 min slower via Peace Arch' in plan.inner_text() and drive.input_value()=='10'
   assert 'Pacific Highway was 40 min shorter' in chart.inner_text()
   page.select_option('#rp-place','niagara')
+  assert '26 min faster via Rainbow Bridge' in plan.inner_text()
   assert '12 min longer to 36 min shorter' in chart.inner_text()
   assert 'replay=niagara&at=2100#replay' in chart.locator('.rp-share:visible').get_attribute('href')
   for w in [320,375,673,768,1000,1280]:
    page.set_viewport_size({'width':w,'height':812})
    assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+1'),w
   chart.locator('.rp-row:visible').last.click()
+  assert '10 min slower via Rainbow Bridge' in plan.inner_text()
   assert 'Both crossings reported 4 min' in chart.inner_text()
   chart.locator('summary:visible').click()
   assert chart.locator('li a:visible').count()==3
